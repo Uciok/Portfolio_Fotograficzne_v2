@@ -1,7 +1,7 @@
 <template>
   <div class="pcard-wrap" v-reveal :style="{ '--d': delay + 'ms' }">
     <component
-      :is="href ? 'a' : to ? 'router-link' : 'figure'"
+      :is="href ? 'a' : to ? 'router-link' : button ? 'button' : 'figure'"
       v-bind="linkAttrs"
       class="pcard edge"
       v-tilt="tiltMax"
@@ -29,7 +29,8 @@
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
           Instagram
         </span>
-        <span v-if="photo.isVideo">Rolka</span>
+        <span v-if="badge">{{ badge }}</span>
+        <span v-else-if="photo.isVideo">Rolka</span>
       </div>
       <div v-if="caption" class="chip glass">
         <div>
@@ -38,6 +39,9 @@
         </div>
         <em v-if="to || href" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 10L10 4M5 4h5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </em>
+        <em v-else-if="button" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5V2h3M12 5V2H9M2 9v3h3M12 9v3H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </em>
       </div>
     </component>
@@ -55,6 +59,10 @@ const props = defineProps({
   href: { type: String, default: null },
   delay: { type: Number, default: 0 },
   tiltMax: { type: Number, default: 5 },
+  // Render as a button (e.g. to open a viewer); listen with @click on the card
+  button: { type: Boolean, default: false },
+  // Short text on the right of the top row, e.g. a rank
+  badge: { type: String, default: null },
 })
 
 // Only bind what the chosen element needs; a stray href would override router-link's.
@@ -68,6 +76,7 @@ const linkAttrs = computed(() => {
     }
   }
   if (props.to) return { to: props.to }
+  if (props.button) return { type: 'button', 'aria-label': `Powiększ: ${props.photo.title}` }
   return {}
 })
 </script>
@@ -94,6 +103,15 @@ const linkAttrs = computed(() => {
   transform-style: preserve-3d;
   transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
   will-change: transform;
+}
+button.pcard {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
 }
 .pcard:hover {
   transition-duration: 0.15s, 0.5s;

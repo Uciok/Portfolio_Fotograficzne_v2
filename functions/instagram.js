@@ -1,9 +1,11 @@
-// Daily Instagram sync for the "Ostatnie sesje" section on the home page.
+// Daily Instagram sync for "Ostatnie sesje" on the home page and the
+// Motoryzacja gallery and "Najlepsze kadry" on the portfolio page.
 //
-// Every day at 18:00 (Europe/Warsaw) this fetches the latest posts with the
+// Every day at 18:00 (Europe/Warsaw) this fetches all posts with the
 // Instagram API (Unified Login, graph.facebook.com), copies each image into
-// Cloud Storage (the Instagram CDN links expire) and writes the list to
-// Firestore at public/instagram, which the site reads.
+// Cloud Storage (the Instagram CDN links expire) and writes the newest posts
+// (`posts`) and the most liked ones (`top`) to Firestore at public/instagram,
+// which the site reads.
 //
 // The token is a system-user access token from the Meta app's Unified Login
 // configuration. It never expires, so there is nothing to refresh: it is read
@@ -25,7 +27,9 @@ const igToken = defineSecret("IG_ACCESS_TOKEN");
 const GRAPH = "https://graph.facebook.com/v25.0";
 // Instagram account ID of @uciomedia (public, not a secret).
 const IG_USER_ID = "17841451318452150";
-const POST_COUNT = 8; // home shows 4; keep a few spare
+const POST_COUNT = 10; // portfolio shows 10, home the first 4
+const TOP_COUNT = 3; // portfolio "Najlepsze kadry"
+const MAX_PAGES = 6; // 50 posts a page; stops runaway paging on big accounts
 // Cards are ~320 px wide (640 px on 2x screens); 1200 px leaves headroom.
 const IMAGE_WIDTH = 1200;
 const IMAGE_QUALITY = 78;
@@ -36,17 +40,25 @@ function getToken() {
   return token;
 }
 
+// All posts, newest first, with like and comment counts for ranking.
 async function fetchPosts(token) {
-  const fields = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp";
-  const res = await fetch(
-    `${GRAPH}/${IG_USER_ID}/media?fields=${fields}&limit=${POST_COUNT}&access_token=${encodeURIComponent(token)}`
-  );
-  const body = await res.json();
-  if (!res.ok) {
-    throw new Error(`Instagram API ${res.status}: ${body.error?.message || "unknown error"}`);
+  const fields =
+    "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count";
+  let url = `${GRAPH}/${IG_USER_ID}/media?fields=${fields}&limit=50&access_token=${encodeURIComponent(token)}`;
+  const all = [];
+  for (let page = 0; url && page < MAX_PAGES; page++) {
+    const res = await fetch(url);
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(`Instagram API ${res.status}: ${body.error?.message || "unknown error"}`);
+    }
+    all.push(...(body.data || []));
+    url = body.paging?.next;
   }
-  return body.data || [];
+  return all;
 }
+
+const score = (p) => (p.like_count || 0) + (p.comments_count || 0);
 
 // Copy the post image into Storage once, resized to a web-friendly WebP;
 // later runs reuse it.
@@ -81,32 +93,54 @@ exports.syncInstagram = onSchedule(
     secrets: [igToken],
     retryCount: 2,
     memory: "1GiB",
-    timeoutSeconds: 120,
+    timeoutSeconds: 180,
   },
   async () => {
     const db = admin.firestore();
     const bucket = getStorage().bucket();
 
     const token = getToken();
-    const raw = await fetchPosts(token);
+    const all = await fetchPosts(token);
 
-    const posts = [];
-    for (const p of raw) {
-      try {
-        const image = await mirrorImage(bucket, p);
-        if (!image) continue;
-        posts.push({
-          id: p.id,
-          image,
-          caption: (p.caption || "").slice(0, 600),
-          permalink: p.permalink,
-          timestamp: p.timestamp,
-          type: p.media_type,
-        });
-      } catch (err) {
-        logger.error("Skipping post", { id: p.id, error: err.message });
+    // Mirror each post's image once and shape it for the site; null if unusable.
+    const mirrored = new Map();
+    const toEntry = async (p) => {
+      if (!mirrored.has(p.id)) {
+        let entry = null;
+        try {
+          const image = await mirrorImage(bucket, p);
+          if (image) {
+            entry = {
+              id: p.id,
+              image,
+              caption: (p.caption || "").slice(0, 600),
+              permalink: p.permalink,
+              timestamp: p.timestamp,
+              type: p.media_type,
+              likes: p.like_count ?? null,
+              comments: p.comments_count ?? 0,
+            };
+          }
+        } catch (err) {
+          logger.error("Skipping post", { id: p.id, error: err.message });
+        }
+        mirrored.set(p.id, entry);
       }
-    }
+      return mirrored.get(p.id);
+    };
+
+    const pick = async (list, count) => {
+      const out = [];
+      for (const p of list) {
+        if (out.length === count) break;
+        const entry = await toEntry(p);
+        if (entry) out.push(entry);
+      }
+      return out;
+    };
+
+    const posts = await pick(all, POST_COUNT);
+    const top = await pick([...all].sort((a, b) => score(b) - score(a)), TOP_COUNT);
 
     if (posts.length === 0) {
       // Keep whatever is already on the site rather than blanking the section.
@@ -116,8 +150,9 @@ exports.syncInstagram = onSchedule(
 
     await db.doc("public/instagram").set({
       posts,
+      top,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
-    logger.info("Instagram feed updated", { count: posts.length });
+    logger.info("Instagram feed updated", { count: posts.length, top: top.length, scanned: all.length });
   }
 );
