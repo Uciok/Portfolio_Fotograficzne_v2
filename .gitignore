@@ -33,3 +33,11 @@ ui-debug.log
 .env
 .env.local
 .env.*.local
+# Local source material (originals stay out of git)
+jpgs/
+Example/
+mockup-home.jpg
+
+# Firebase per-project env files (hold secrets)
+functions/.env
+functions/.env.*

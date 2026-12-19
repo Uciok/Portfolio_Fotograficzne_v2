@@ -105,7 +105,7 @@
 import { ref, computed } from 'vue'
 import { useAuth } from '../composables/useAuth'
 import { useRouter } from 'vue-router'
-import { useToast } from '../composables/useToast'
+import { useToast } from 'vue-toastification'
 import { doc, setDoc, getDoc } from 'firebase/firestore'
 import { db } from '../firebase/config'
 
@@ -114,7 +114,9 @@ export default {
   setup() {
     const { user } = useAuth()
     const router = useRouter()
-    const { success, error: showError } = useToast()
+    const toast = useToast()
+    const success = (m) => toast.success(m)
+    const showError = (m) => toast.error(m)
 
     if (!user.value) {
       router.push('/login')

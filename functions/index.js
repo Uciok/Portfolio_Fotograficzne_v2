@@ -138,3 +138,6 @@ exports.stripeWebhook = onRequest(async (req, res) => {
 
   res.json({ received: true });
 });
+
+// Daily Instagram feed sync for the home page (see functions/instagram.js)
+exports.syncInstagram = require("./instagram").syncInstagram;

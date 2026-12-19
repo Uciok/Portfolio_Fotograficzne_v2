@@ -1,184 +1,175 @@
 <template>
-<nav class="fixed top-0 left-0 right-0 bg-black/95 backdrop-blur-md border-b border-gray-800" style="z-index: 9999999;">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="flex justify-between items-center h-20">
-        <!-- Logo -->
-        <router-link to="/" class="flex items-center flex-shrink-0">
-          <img src="/images/logo-biale.png" alt="Logo" class="h-8 md:h-10" />
-        </router-link>
+  <header class="nav nova" :class="{ solid: scrolled || route.path !== '/' }">
+    <div class="nav-inner">
+      <router-link to="/" class="text-[17px]" aria-label="Ucio Media, strona główna">
+        <Logo />
+      </router-link>
 
-        <!-- Desktop Menu -->
-        <div class="hidden lg:flex items-center space-x-6">
-          <router-link
-            v-for="link in navLinks"
-            :key="link.path"
-            :to="link.path"
-            class="text-gray-300 hover:text-primary transition-colors duration-300 font-semibold text-sm"
-            active-class="text-primary"
-          >
-            {{ link.name }}
-          </router-link>
-        </div>
-
-        <!-- Desktop Auth Buttons -->
-        <div class="hidden lg:flex items-center space-x-3 flex-shrink-0">
-          <template v-if="user">
-            <router-link
-              to="/dashboard"
-              class="text-gray-300 hover:text-primary transition-colors duration-300 font-semibold text-sm"
-            >
-              Panel
-            </router-link>
-            <button
-              @click="handleLogout"
-              class="bg-primary hover:bg-red-600 text-white px-5 py-2 rounded-lg transition-all duration-300 font-semibold text-sm"
-            >
-              Wyloguj
-            </button>
-          </template>
-          <template v-else>
-            <router-link
-              to="/login"
-              class="bg-primary hover:bg-red-600 text-white px-5 py-2 rounded-lg transition-all duration-300 font-semibold text-sm"
-            >
-              Zaloguj
-            </router-link>
-          </template>
-        </div>
-
-        <!-- Mobile Menu Button -->
-        <button
-          @click="toggleMobileMenu"
-          class="lg:hidden text-white p-2 hover:bg-gray-800 rounded-lg transition-colors flex-shrink-0"
-          aria-label="Toggle menu"
-        >
-          <svg
-            v-if="!mobileMenuOpen"
-            class="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-          </svg>
-          <svg
-            v-else
-            class="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile Dropdown Menu -->
-    <div
-      v-show="mobileMenuOpen"
-      class="lg:hidden bg-gray-900 border-t border-gray-800"
-    >
-      <div class="max-w-7xl mx-auto px-4 py-4 space-y-2">
+      <nav class="pill glass edge hidden lg:flex" aria-label="Główna nawigacja">
         <router-link
           v-for="link in navLinks"
           :key="link.path"
           :to="link.path"
-          @click="closeMobileMenu"
-          class="block px-4 py-3 text-gray-300 hover:text-primary hover:bg-gray-800 transition-colors duration-300 font-semibold rounded-lg"
-          active-class="text-primary bg-gray-800"
+          class="pill-link"
+          :class="{ on: isActive(link.path) }"
         >
           {{ link.name }}
         </router-link>
+      </nav>
 
-        <!-- Mobile Auth -->
-        <div class="border-t border-gray-700 pt-3 mt-3 space-y-2">
-          <template v-if="user">
-            <router-link
-              to="/dashboard"
-              @click="closeMobileMenu"
-              class="block px-4 py-3 text-gray-300 hover:text-primary hover:bg-gray-800 transition-colors duration-300 font-semibold rounded-lg"
-            >
-              Panel
-            </router-link>
-            <button
-              @click="handleLogout"
-              class="w-full bg-primary hover:bg-red-600 text-white px-4 py-3 rounded-lg transition-all duration-300 font-semibold"
-            >
-              Wyloguj
-            </button>
-          </template>
-          <template v-else>
-            <router-link
-              to="/login"
-              @click="closeMobileMenu"
-              class="block text-center bg-primary hover:bg-red-600 text-white px-4 py-3 rounded-lg transition-all duration-300 font-semibold"
-            >
-              Zaloguj
-            </router-link>
-          </template>
+      <div class="hidden lg:flex items-center gap-5 text-sm text-mute">
+        <template v-if="user">
+          <router-link to="/dashboard" class="hover:text-paper transition-colors">Panel</router-link>
+          <button @click="handleLogout" class="hover:text-paper transition-colors">Wyloguj</button>
+        </template>
+        <router-link v-else to="/login" class="hover:text-paper transition-colors">Zaloguj</router-link>
+        <router-link to="/booking" class="btn btn-v">Zarezerwuj sesję</router-link>
+      </div>
+
+      <button
+        @click="mobileMenuOpen = !mobileMenuOpen"
+        class="lg:hidden glass edge rounded-full w-11 h-11 grid place-items-center"
+        :aria-expanded="mobileMenuOpen"
+        aria-controls="mobile-menu"
+        :aria-label="mobileMenuOpen ? 'Zamknij menu' : 'Otwórz menu'"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path v-if="!mobileMenuOpen" stroke-linecap="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h10" />
+          <path v-else stroke-linecap="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <transition name="drop">
+      <div v-show="mobileMenuOpen" id="mobile-menu" class="lg:hidden px-4 pb-4">
+        <div class="glass edge rounded-3xl p-3 space-y-1">
+          <router-link
+            v-for="link in navLinks"
+            :key="link.path"
+            :to="link.path"
+            class="block px-4 py-3 rounded-2xl text-lg"
+            :class="isActive(link.path) ? 'bg-iris/25 text-paper' : 'text-mute'"
+          >
+            {{ link.name }}
+          </router-link>
+          <div class="border-t border-line/60 mt-2 pt-3 flex flex-col gap-2">
+            <template v-if="user">
+              <router-link to="/dashboard" class="px-4 py-3 text-mute">Panel</router-link>
+              <button @click="handleLogout" class="px-4 py-3 text-left text-mute">Wyloguj</button>
+            </template>
+            <router-link v-else to="/login" class="px-4 py-3 text-mute">Zaloguj</router-link>
+            <router-link to="/booking" class="btn btn-v w-full">Zarezerwuj sesję</router-link>
+          </div>
         </div>
       </div>
-    </div>
-  </nav>
+    </transition>
+  </header>
 </template>
 
-<script>
-import { ref, watch } from 'vue'
-import { useAuth } from '../composables/useAuth'
+<script setup>
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
+import { useAuth } from '../composables/useAuth'
+import Logo from './Logo.vue'
 
-export default {
-  name: 'Navbar',
-  setup() {
-    const { user, logout } = useAuth()
-    const router = useRouter()
-    const route = useRoute()
-    const toast = useToast()
-    const mobileMenuOpen = ref(false)
+const { user, logout } = useAuth()
+const router = useRouter()
+const route = useRoute()
+const toast = useToast()
+const mobileMenuOpen = ref(false)
+const scrolled = ref(false)
 
-    const navLinks = [
-      { name: 'Home', path: '/' },
-      { name: 'Portfolio', path: '/portfolio' },
-      { name: 'O mnie', path: '/about' },
-      { name: 'Cennik', path: '/services' },
-      { name: 'Sklep', path: '/shop' },
-      { name: 'Rezerwacje', path: '/booking' },
-      { name: 'Kontakt', path: '/contact' }
-    ]
+const navLinks = [
+  { name: 'Portfolio', path: '/portfolio' },
+  { name: 'O mnie', path: '/about' },
+  { name: 'Cennik', path: '/services' },
+  { name: 'Sklep', path: '/shop' },
+  { name: 'Kontakt', path: '/contact' },
+]
 
-    const toggleMobileMenu = () => {
-      mobileMenuOpen.value = !mobileMenuOpen.value
-    }
+const isActive = (path) => route.path.startsWith(path)
 
-    const closeMobileMenu = () => {
-      mobileMenuOpen.value = false
-    }
-
-    const handleLogout = async () => {
-      closeMobileMenu()
-      try {
-        await logout()
-        router.push('/')
-      } catch (error) {
-        toast.error('Błąd podczas wylogowania')
-      }
-    }
-
-    // Zamknij menu przy zmianie trasy
-    watch(() => route.path, () => {
-      closeMobileMenu()
-    })
-
-    return {
-      user,
-      navLinks,
-      mobileMenuOpen,
-      toggleMobileMenu,
-      closeMobileMenu,
-      handleLogout
-    }
+const handleLogout = async () => {
+  mobileMenuOpen.value = false
+  try {
+    await logout()
+    router.push('/')
+  } catch {
+    toast.error('Nie udało się wylogować. Odśwież stronę i spróbuj ponownie.')
   }
 }
-</script> 
+
+const onScroll = () => {
+  scrolled.value = window.scrollY > 24
+}
+
+watch(() => route.path, () => {
+  mobileMenuOpen.value = false
+})
+
+onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+</script>
+
+<style scoped>
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  transition: background-color 0.3s, backdrop-filter 0.3s;
+}
+.nav.solid {
+  background: rgba(0, 0, 38, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 rgba(72, 56, 109, 0.6);
+}
+.nav-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  height: 80px; /* matches the old navbar so other pages keep their spacing */
+  padding: 0 clamp(16px, 4.4vw, 64px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pill {
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(3, 3, 44, 0.7);
+}
+.pill-link {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--mute);
+  transition: color 0.2s, background-color 0.2s;
+}
+.pill-link:hover {
+  color: var(--paper);
+  background: rgba(126, 42, 214, 0.16);
+}
+.nav :deep(.logo .mark) {
+  transition: transform 0.6s var(--ease-out), box-shadow 0.4s;
+}
+.nav a:hover :deep(.logo .mark) {
+  transform: rotate(90deg);
+  box-shadow: 0 0 28px rgba(251, 176, 255, 0.95);
+}
+.pill-link.on {
+  color: var(--paper);
+  background: rgba(126, 42, 214, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(192, 126, 255, 0.4);
+}
+.drop-enter-active,
+.drop-leave-active {
+  transition: opacity 0.2s, transform 0.25s var(--ease-out);
+}
+.drop-enter-from,
+.drop-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+</style>

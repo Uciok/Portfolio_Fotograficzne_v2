@@ -1,18 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
 import Home from "../views/Home.vue";
-import About from "../views/About.vue";
-import Portfolio from "../views/Portfolio.vue";
-import Services from "../views/Services.vue";
-import Shop from "../views/Shop.vue";
-import Booking from "../views/Booking.vue";
-import Contact from "../views/Contact.vue";
-import Login from "../views/Login.vue";
-import Dashboard from "../views/Dashboard.vue";
-import MyGalleries from "../views/MyGalleries.vue";
-import Gallery from "../views/Gallery.vue";
-import MyPurchases from "../views/MyPurchases.vue";
-import Profile from "../views/Profile.vue";
-import NotFound from "../views/NotFound.vue";
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -24,62 +11,62 @@ const router = createRouter({
     {
       path: "/portfolio",
       name: "portfolio",
-      component: Portfolio,
+      component: () => import("../views/Portfolio.vue"),
     },
     {
       path: "/about",
       name: "about",
-      component: About,
+      component: () => import("../views/About.vue"),
     },
     {
       path: "/services",
       name: "services",
-      component: Services,
+      component: () => import("../views/Services.vue"),
     },
     {
       path: "/shop",
       name: "shop",
-      component: Shop,
+      component: () => import("../views/Shop.vue"),
     },
     {
       path: "/booking",
       name: "booking",
-      component: Booking,
+      component: () => import("../views/Booking.vue"),
     },
     {
       path: "/contact",
       name: "contact",
-      component: Contact,
+      component: () => import("../views/Contact.vue"),
     },
     {
       path: "/login",
       name: "login",
-      component: Login,
+      component: () => import("../views/Login.vue"),
     },
     {
       path: "/dashboard",
       name: "dashboard",
-      component: Dashboard,
+      component: () => import("../views/Dashboard.vue"),
     },
     {
       path: "/galleries",
       name: "galleries",
-      component: MyGalleries,
+      component: () => import("../views/MyGalleries.vue"),
     },
     {
       path: "/gallery/:id",
       name: "gallery",
-      component: Gallery,
+      component: () => import("../views/Gallery.vue"),
     },
     {
       path: "/my-purchases",
       name: "my-purchases",
-      component: MyPurchases,
+      component: () => import("../views/MyPurchases.vue"),
     },
     {
       path: "/profile",
       name: "profile",
-      component: Profile,
+      component: () => import("../views/Profile.vue"),
     },
     {
       path: "/checkout",
@@ -100,7 +87,7 @@ const router = createRouter({
     {
       path: "/:pathMatch(.*)*",
       name: "NotFound",
-      component: NotFound,
+      component: () => import("../views/NotFound.vue"),
     },
   ],
   scrollBehavior(to, from, savedPosition) {

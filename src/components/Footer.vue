@@ -1,151 +1,119 @@
 <template>
-  <footer class="bg-black border-t border-gray-800">
-    <div class="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-16">
-      <!-- Main Footer Content -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 mb-8 md:mb-12">
-        <!-- About -->
-        <div class="text-center md:text-left">
-          <img src="/images/logo-biale.png" alt="Logo" class="h-8 md:h-10 mb-4 md:mb-6 mx-auto md:mx-0" />
-          <p class="text-gray-400 text-sm leading-relaxed mb-4 md:mb-6">
-            Profesjonalna fotografia motoryzacyjna i portretowa. Pasja do szczegółów i perfekcji.
+  <footer class="footer nova">
+    <div class="glowline" aria-hidden="true"></div>
+    <div class="mx-auto max-w-[1312px] px-4 md:px-8 xl:px-0">
+      <div class="grid gap-10 py-16 md:py-20 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div>
+          <Logo class="text-[19px] mb-4" />
+          <p class="text-mute text-[15px] max-w-[300px]">
+            Fotografia motoryzacyjna i portretowa. Lublin i Warszawa.
           </p>
-          <!-- Social Media -->
-          <div class="flex gap-3 md:gap-4 justify-center md:justify-start">
-            <a 
-              href="https://www.instagram.com/uciomedia/" 
-              target="_blank"
-              rel="noopener noreferrer"
-              class="bg-gray-800 hover:bg-primary w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-300"
-              aria-label="Instagram"
-            >
-              <svg class="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-              </svg>
-            </a>
-            <a 
-              href="https://www.facebook.com/profile.php?id=100091895816365" 
-              target="_blank"
-              rel="noopener noreferrer"
-              class="bg-gray-800 hover:bg-primary w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-300"
-              aria-label="Facebook"
-            >
-              <svg class="w-5 h-5 md:w-6 md:h-6" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-              </svg>
-            </a>
-          </div>
         </div>
-
-        <!-- Quick Links -->
-        <div class="text-center md:text-left">
-          <h3 class="text-white font-bold text-base md:text-lg mb-4 md:mb-6">Nawigacja</h3>
-          <ul class="space-y-2 md:space-y-3">
-            <li>
-              <router-link to="/" class="text-gray-400 hover:text-primary transition-colors text-sm md:text-base">
-                Home
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/portfolio" class="text-gray-400 hover:text-primary transition-colors text-sm md:text-base">
-                Portfolio
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/about" class="text-gray-400 hover:text-primary transition-colors text-sm md:text-base">
-                O mnie
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/services" class="text-gray-400 hover:text-primary transition-colors text-sm md:text-base">
-                Cennik
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/shop" class="text-gray-400 hover:text-primary transition-colors text-sm md:text-base">
-                Sklep
-              </router-link>
-            </li>
-          </ul>
+        <div>
+          <h2 class="f-head">Strona</h2>
+          <router-link to="/portfolio" class="f-link">Portfolio</router-link>
+          <router-link to="/about" class="f-link">O mnie</router-link>
+          <router-link to="/services" class="f-link">Cennik</router-link>
+          <router-link to="/shop" class="f-link">Sklep z presetami</router-link>
         </div>
-
-        <!-- Services -->
-        <div class="text-center md:text-left">
-          <h3 class="text-white font-bold text-base md:text-lg mb-4 md:mb-6">Usługi</h3>
-          <ul class="space-y-2 md:space-y-3">
-            <li>
-              <router-link to="/services" class="text-gray-400 hover:text-primary transition-colors text-sm md:text-base">
-                Fotografia motoryzacyjna
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/services" class="text-gray-400 hover:text-primary transition-colors text-sm md:text-base">
-                Sesje portretowe
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/shop" class="text-gray-400 hover:text-primary transition-colors text-sm md:text-base">
-                Presety Lightroom
-              </router-link>
-            </li>
-            <li>
-              <router-link to="/booking" class="text-gray-400 hover:text-primary transition-colors text-sm md:text-base">
-                Rezerwacja sesji
-              </router-link>
-            </li>
-          </ul>
+        <div>
+          <h2 class="f-head">Klient</h2>
+          <router-link to="/booking" class="f-link">Rezerwacja</router-link>
+          <router-link to="/galleries" class="f-link">Moje galerie</router-link>
+          <router-link to="/my-purchases" class="f-link">Moje zakupy</router-link>
         </div>
-
-        <!-- Contact -->
-        <div class="text-center md:text-left">
-          <h3 class="text-white font-bold text-base md:text-lg mb-4 md:mb-6">Kontakt</h3>
-          <ul class="space-y-3 md:space-y-4 text-gray-400 text-sm">
-            <li class="flex items-start gap-2 md:gap-3 justify-center md:justify-start">
-              <svg class="w-4 h-4 md:w-5 md:h-5 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-              </svg>
-              <a href="mailto:uciomedia@gmail.com" class="hover:text-primary transition-colors break-all">
-                uciomedia@gmail.com
-              </a>
-            </li>
-            <li class="flex items-start gap-2 md:gap-3 justify-center md:justify-start">
-              <svg class="w-4 h-4 md:w-5 md:h-5 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
-              </svg>
-              <a href="tel:+48512345678" class="hover:text-primary transition-colors">
-                +48 512 345 678
-              </a>
-            </li>
-            <li class="flex items-start gap-2 md:gap-3 justify-center md:justify-start">
-              <svg class="w-4 h-4 md:w-5 md:h-5 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-              </svg>
-              <span>Warszawa, Lublin, Polska</span>
-            </li>
-          </ul>
+        <div>
+          <h2 class="f-head">Kontakt</h2>
+          <a href="mailto:uciomedia@gmail.com" class="f-link break-all">uciomedia@gmail.com</a>
+          <a href="https://www.instagram.com/uciomedia/" target="_blank" rel="noopener noreferrer" class="f-link">Instagram</a>
+          <a href="https://www.facebook.com/profile.php?id=100091895816365" target="_blank" rel="noopener noreferrer" class="f-link">Facebook</a>
         </div>
       </div>
 
-      <!-- Bottom Bar -->
-      <div class="border-t border-gray-800 pt-6 md:pt-8 flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4 text-center md:text-left">
-        <p class="text-gray-500 text-xs md:text-sm">
-          © 2025 Portfolio Fotograficzne. Wszystkie prawa zastrzeżone.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-3 sm:gap-6 text-xs md:text-sm">
-          <router-link to="/privacy" class="text-gray-500 hover:text-primary transition-colors">
-            Polityka prywatności
-          </router-link>
-          <router-link to="/terms" class="text-gray-500 hover:text-primary transition-colors">
-            Regulamin
-          </router-link>
-        </div>
+      <div class="fbig display" aria-hidden="true">Ucio Media</div>
+
+      <div class="flex flex-col sm:flex-row justify-between gap-3 text-mute text-[13px] py-6 pb-10 border-t border-line/50">
+        <span>© {{ year }} Ucio Media</span>
+        <span class="flex gap-6">
+          <router-link to="/privacy" class="hover:text-paper">Polityka prywatności</router-link>
+          <router-link to="/terms" class="hover:text-paper">Regulamin</router-link>
+        </span>
       </div>
     </div>
   </footer>
 </template>
 
-<script>
-export default {
-  name: 'Footer'
-}
+<script setup>
+import Logo from './Logo.vue'
+const year = new Date().getFullYear()
 </script>
+
+<style scoped>
+.footer {
+  position: relative;
+  z-index: 1;
+  background: var(--night);
+}
+.footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 50% 40% at 50% 0%, rgba(126, 42, 214, 0.35), transparent 70%);
+  pointer-events: none;
+}
+.glowline {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: min(760px, 80vw);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--lilac), transparent);
+  box-shadow: 0 0 40px 10px rgba(192, 126, 255, 0.45);
+}
+.f-head {
+  font-family: inherit;
+  font-variation-settings: "wdth" 100;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: var(--mute);
+  margin-bottom: 14px;
+}
+.f-link {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 8px;
+  transition: color 0.2s;
+}
+.f-link {
+  width: fit-content;
+  background: linear-gradient(90deg, var(--lilac), var(--lilac2)) no-repeat 0 100% / 0 1px;
+  transition: color 0.2s, background-size 0.35s var(--ease-out);
+}
+.f-link:hover {
+  color: var(--lilac);
+  background-size: 100% 1px;
+}
+.fbig {
+  font-size: clamp(56px, 12.4vw, 178px);
+  color: transparent;
+  background: linear-gradient(90deg, transparent 0 40%, rgba(251, 176, 255, 0.85) 50%, transparent 60% 100%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-position 1.4s var(--ease-out), -webkit-text-stroke-color 0.6s;
+  -webkit-text-stroke: 1px rgba(192, 126, 255, 0.4);
+  text-align: center;
+  line-height: 0.8;
+  padding-bottom: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fbig:hover {
+  background-position: 0 0;
+  -webkit-text-stroke-color: rgba(251, 176, 255, 0.8);
+}
+</style>
