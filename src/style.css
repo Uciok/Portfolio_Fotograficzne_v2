@@ -528,6 +528,9 @@ button {
 .nova .reveal-line {
   display: block;
   overflow: hidden;
+  /* room for descenders and ogonki (Ę, Ą) inside the clipping mask */
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
 }
 .nova .reveal-line > span {
   display: block;
