@@ -7,10 +7,9 @@
     <!-- Hero -->
     <section class="wrap hero">
       <p class="status hud"><i></i>Przyjmuję rezerwacje na nowy sezon</p>
-      <h1 class="display hero-title" v-reveal>
-        <span class="reveal-line"><span>Auta, które</span></span>
-        <span class="reveal-line text-right"><span class="grad">mają charakter</span></span>
-      </h1>
+      <div class="hero-title" v-reveal>
+        <LiquidWord tag="h1" :lines="heroLines" />
+      </div>
       <div class="hero-meta">
         <p class="text-mute max-w-[440px]">
           Fotografia motoryzacyjna i portretowa. Lublin, Warszawa i wszędzie tam, gdzie stoi Twoje auto.
@@ -132,6 +131,11 @@
 import ViewfinderFrame from '../components/ViewfinderFrame.vue'
 import PhotoCard from '../components/PhotoCard.vue'
 import LiquidWord from '../components/LiquidWord.vue'
+
+const heroLines = [
+  { text: 'Zarezerwuj' },
+  { text: 'swój kadr', class: 'grad', align: 'right' },
+]
 import { byId } from '../data/work'
 import { useInstagramFeed } from '../composables/useInstagramFeed'
 
@@ -199,7 +203,8 @@ const packages = [
   margin-bottom: 26px;
 }
 .hero-title {
-  font-size: clamp(36px, 8.9vw, 128px);
+  --liquid-size: clamp(36px, 8.9vw, 128px);
+  --liquid-pad: 0;
 }
 .hero-title .reveal-line > span {
   transition-duration: 1.1s;

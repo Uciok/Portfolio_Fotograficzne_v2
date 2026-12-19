@@ -18,10 +18,28 @@
       </filter>
     </svg>
 
-    <component :is="tag" :id="headingId" class="word display calm" :style="{ filter: `url(#${calmId})` }">
-      {{ text }}
+    <component
+      :is="tag"
+      :id="headingId"
+      class="word display calm"
+      :class="{ multi: lines }"
+      :style="{ filter: `url(#${calmId})` }"
+    >
+      <template v-if="lines">
+        <span v-for="(l, i) in lines" :key="i" class="reveal-line" :class="l.align && `al-${l.align}`">
+          <span :class="l.class">{{ l.text }}</span>
+        </span>
+      </template>
+      <template v-else>{{ text }}</template>
     </component>
-    <span class="word display wave" aria-hidden="true" :style="{ filter: `url(#${waveId})` }">{{ text }}</span>
+    <span class="word display wave" :class="{ multi: lines }" aria-hidden="true" :style="{ filter: `url(#${waveId})` }">
+      <template v-if="lines">
+        <span v-for="(l, i) in lines" :key="i" class="reveal-line" :class="l.align && `al-${l.align}`">
+          <span :class="l.class">{{ l.text }}</span>
+        </span>
+      </template>
+      <template v-else>{{ text }}</template>
+    </span>
   </div>
 </template>
 
@@ -29,7 +47,9 @@
 import { ref, onMounted, onBeforeUnmount, useId } from 'vue'
 
 const props = defineProps({
-  text: { type: String, required: true },
+  // Single-line word, or `lines`: [{ text, class?, align?: 'left' | 'right' }] for a multi-line heading
+  text: { type: String, default: '' },
+  lines: { type: Array, default: null },
   tag: { type: String, default: 'h2' },
   headingId: { type: String, default: undefined },
 })
@@ -119,7 +139,7 @@ onBeforeUnmount(() => {
   width: 100%;
   display: grid;
   place-items: center;
-  padding: 0.25em 0;
+  padding: var(--liquid-pad, 0.25em 0);
   cursor: crosshair;
 }
 .defs {
@@ -132,13 +152,31 @@ onBeforeUnmount(() => {
   grid-area: 1 / 1;
   margin: 0;
   white-space: nowrap;
-  font-size: clamp(32px, 9.4vw, 140px);
+  width: 100%;
+  text-align: center;
+  font-size: var(--liquid-size, clamp(32px, 9.4vw, 140px));
   line-height: 1;
   background: linear-gradient(100deg, #fff 0%, var(--lilac) 40%, var(--lilac2) 70%, #8f5cff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   will-change: filter;
+}
+/* Multi-line: colour comes from each line's own class (e.g. .grad), not one gradient */
+.word.multi {
+  background: none;
+  color: var(--paper);
+  text-align: left;
+  line-height: 0.92;
+}
+.word.multi .reveal-line {
+  padding-bottom: 0.06em;
+}
+.al-right {
+  text-align: right;
+}
+.al-left {
+  text-align: left;
 }
 /* The calm layer fades out under the cursor so the two copies never double up */
 .calm {
