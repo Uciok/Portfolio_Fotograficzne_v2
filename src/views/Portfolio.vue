@@ -59,26 +59,12 @@
       </div>
 
       <div class="tabs-row">
-        <div class="tabs glass edge" role="tablist" aria-label="Kategoria" :style="{ '--i': activeIndex }">
-          <span class="pill" aria-hidden="true"></span>
-          <button
-            v-for="(c, i) in categories"
-            :id="`tab-${c.key}`"
-            :key="c.key"
-            ref="tabEls"
-            type="button"
-            role="tab"
-            class="tab"
-            :aria-selected="active === c.key"
-            :tabindex="active === c.key ? 0 : -1"
-            aria-controls="pf-grid"
-            @click="active = c.key"
-            @keydown.right.prevent="focusTab(i + 1)"
-            @keydown.left.prevent="focusTab(i - 1)"
-          >
-            {{ c.name }} <span v-if="c.items.length" class="count">{{ c.items.length }}</span>
-          </button>
-        </div>
+        <SegmentTabs
+          v-model="active"
+          :options="categories.map((c) => ({ key: c.key, label: c.name, count: c.items.length }))"
+          label="Kategoria"
+          panel-id="pf-grid"
+        />
       </div>
 
       <div
@@ -127,6 +113,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import PhotoCard from '../components/PhotoCard.vue'
 import Lightbox from '../components/Lightbox.vue'
+import SegmentTabs from '../components/SegmentTabs.vue'
 import { work, camera } from '../data/work'
 import { portraits } from '../data/portraits'
 import { useInstagramFeed } from '../composables/useInstagramFeed'
@@ -144,13 +131,6 @@ const active = ref('moto')
 const activeIndex = computed(() => categories.value.findIndex((c) => c.key === active.value))
 const current = computed(() => categories.value[activeIndex.value].items)
 
-const tabEls = ref([])
-const focusTab = (i) => {
-  const n = categories.value.length
-  const next = (i + n) % n
-  active.value = categories.value[next].key
-  tabEls.value[next]?.focus()
-}
 
 // Viewer (closed if its list changes underneath it)
 const viewing = ref(null)
@@ -378,50 +358,6 @@ onBeforeUnmount(() => {
   margin-bottom: 28px;
   pointer-events: none;
 }
-.tabs {
-  --i: 0;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  padding: 5px;
-  border-radius: 999px;
-  pointer-events: auto;
-  box-shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.8);
-}
-.pill {
-  position: absolute;
-  top: 5px;
-  bottom: 5px;
-  left: 5px;
-  width: calc(50% - 5px);
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--violet-hi), var(--violet));
-  box-shadow: 0 0 22px rgba(126, 42, 214, 0.7);
-  transform: translateX(calc(var(--i) * 100%));
-  transition: transform 0.5s var(--ease-out);
-}
-.tab {
-  position: relative;
-  padding: 11px 22px;
-  border-radius: 999px;
-  font-weight: 600;
-  color: var(--mute);
-  transition: color 0.3s;
-  white-space: nowrap;
-}
-.tab[aria-selected="true"] {
-  color: #fff;
-}
-.tab:hover {
-  color: var(--paper);
-}
-.count {
-  margin-left: 4px;
-  font-size: 12px;
-  opacity: 0.7;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Gallery grid */
 .grid {
   display: grid;
@@ -490,6 +426,5 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .lead { opacity: 1; transform: none; }
-  .pill { transition: none; }
 }
 </style>

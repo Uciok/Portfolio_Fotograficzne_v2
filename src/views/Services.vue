@@ -1,529 +1,369 @@
 <template>
-  <div class="services bg-dark min-h-screen">
-    <!-- Hero Section -->
-    <div class="relative py-32 px-4 overflow-hidden">
-      <div class="absolute inset-0 bg-gradient-to-br from-primary/20 via-black to-black"></div>
-      <div class="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl"></div>
-      
-      <div class="max-w-7xl mx-auto relative z-10">
-        <div class="text-center mb-16">
-          <h1 
-            class="text-6xl md:text-7xl font-black mb-6"
-            data-aos="fade-up"
-          >
-            Cennik <span class="text-primary">& Pakiety</span>
-          </h1>
-          <p 
-            class="text-gray-400 text-xl max-w-2xl mx-auto"
-            data-aos="fade-up"
-            data-aos-delay="100"
-          >
-            Wybierz idealny pakiet dla siebie. Wszystkie ceny zawierają profesjonalną obróbkę i dostawę w formie cyfrowej.
-          </p>
-        </div>
-      </div>
+  <div class="sv nova">
+    <div class="ambient" aria-hidden="true">
+      <div class="grid-bg"></div><div class="spot spot-l"></div><div class="spot spot-r"></div><div class="beam"></div>
     </div>
 
-    <!-- Przełącznik kategorii -->
-    <div class="bg-black py-8 px-4 sticky top-20 z-30 border-b border-gray-800">
-      <div class="max-w-7xl mx-auto flex justify-center gap-4">
-        <button
-          @click="activeCategory = 'motoryzacja'"
-          :class="activeCategory === 'motoryzacja' ? 'bg-primary text-white' : 'bg-gray-800 text-gray-400'"
-          class="px-8 py-3 rounded-lg transition-all duration-300 hover:bg-primary hover:text-white font-semibold"
-        >
-          Motoryzacja
-        </button>
-        <button
-          @click="activeCategory = 'portrety'"
-          :class="activeCategory === 'portrety' ? 'bg-primary text-white' : 'bg-gray-800 text-gray-400'"
-          class="px-8 py-3 rounded-lg transition-all duration-300 hover:bg-primary hover:text-white font-semibold"
-        >
-          Portrety
-        </button>
+    <!-- Hero -->
+    <section class="wrap hero">
+      <p class="status hud"><i></i>Zaliczka 30% przy rezerwacji</p>
+      <h1 class="display sv-title" v-reveal>
+        <span class="reveal-line"><span>Cennik</span></span>
+        <span class="reveal-line"><span class="grad">i pakiety</span></span>
+      </h1>
+      <p class="lead text-mute" v-reveal>
+        Wybierz pakiet dla siebie. Wszystkie ceny zawierają profesjonalną obróbkę i dostawę w formie cyfrowej.
+      </p>
+    </section>
+
+    <!-- Packages + comparison share the sticky category switch -->
+    <section class="wrap pk-sec" aria-label="Pakiety">
+      <div class="tabs-row">
+        <SegmentTabs
+          v-model="active"
+          :options="categories"
+          label="Rodzaj sesji"
+          panel-id="pk-panel"
+          id-prefix="pk-tab"
+        />
       </div>
-    </div>
 
-    <!-- Pakiety Motoryzacja -->
-    <div v-if="activeCategory === 'motoryzacja'" class="py-20 px-4 bg-dark">
-      <div class="max-w-7xl mx-auto">
-        <div class="grid md:grid-cols-3 gap-8">
-          <!-- BASIC -->
-          <div 
-            class="bg-gradient-to-br from-gray-900 to-gray-950 rounded-3xl p-10 border border-gray-800 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-2 relative"
-            data-aos="fade-up"
-            data-aos-delay="0"
-          >
-            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gray-800 px-6 py-2 rounded-full text-sm font-bold">
-              BASIC
-            </div>
-            <div class="text-center mb-8 pt-4">
-              <div class="text-6xl mb-4">🚗</div>
-              <h3 class="text-3xl font-bold mb-4">Motoryzacja<br/>BASIC</h3>
-              <div class="text-6xl font-black text-primary mb-2">499 zł</div>
-              <div class="text-gray-400">15 zdjęć • 1 lokalizacja</div>
-            </div>
-            <ul class="text-gray-300 space-y-3 mb-10 text-lg">
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Sesja do 1 godziny</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>15 zdjęć po obróbce</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>1 lokalizacja</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-gray-600 text-2xl">✗</span>
-                <span class="text-gray-600">Video</span>
-              </li>
-            </ul>
-            <router-link
-              to="/booking"
-              class="block w-full text-center bg-gray-800 hover:bg-primary text-white py-4 rounded-full transition-all duration-500 font-bold hover:scale-105"
-            >
-              Rezerwuj
-            </router-link>
-          </div>
-
-          <!-- STANDARD - BESTSELLER -->
-          <div 
-            class="bg-gradient-to-br from-primary/20 to-gray-950 rounded-3xl p-10 border-2 border-primary transition-all duration-500 hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-2 relative scale-105"
-            data-aos="fade-up"
-            data-aos-delay="100"
-          >
-            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary px-6 py-2 rounded-full text-sm font-bold">
-              ⭐ BESTSELLER
-            </div>
-            <div class="text-center mb-8 pt-4">
-              <div class="text-6xl mb-4">🏎️</div>
-              <h3 class="text-3xl font-bold mb-4">Motoryzacja<br/>STANDARD</h3>
-              <div class="text-6xl font-black text-primary mb-2">799 zł</div>
-              <div class="text-gray-400">25 zdjęć • 2 lokalizacje</div>
-            </div>
-            <ul class="text-gray-300 space-y-3 mb-10 text-lg">
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Sesja do 2 godzin</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>25 zdjęć po obróbce</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>2 lokalizacje</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Video 10-15s (Reels/TikTok)</span>
-              </li>
-            </ul>
-            <router-link
-              to="/booking"
-              class="block w-full text-center bg-primary hover:bg-red-600 text-white py-4 rounded-full transition-all duration-500 font-bold hover:scale-105 shadow-lg shadow-primary/50"
-            >
-              Rezerwuj
-            </router-link>
-          </div>
-
-          <!-- PREMIUM -->
-          <div 
-            class="bg-gradient-to-br from-gray-900 to-gray-950 rounded-3xl p-10 border border-gray-800 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-2 relative"
-            data-aos="fade-up"
-            data-aos-delay="200"
-          >
-            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-yellow-600 px-6 py-2 rounded-full text-sm font-bold">
-              PREMIUM
-            </div>
-            <div class="text-center mb-8 pt-4">
-              <div class="text-6xl mb-4">🏁</div>
-              <h3 class="text-3xl font-bold mb-4">Motoryzacja<br/>PREMIUM</h3>
-              <div class="text-6xl font-black text-primary mb-2">1299 zł</div>
-              <div class="text-gray-400">40 zdjęć • 3+ lokalizacje</div>
-            </div>
-            <ul class="text-gray-300 space-y-3 mb-10 text-lg">
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Sesja do 4 godzin</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>40 zdjęć po obróbce</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>3+ lokalizacje</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Video 30-60s + montaż</span>
-              </li>
-            </ul>
-            <router-link
-              to="/booking"
-              class="block w-full text-center bg-yellow-600 hover:bg-yellow-700 text-white py-4 rounded-full transition-all duration-500 font-bold hover:scale-105"
-            >
-              Rezerwuj
-            </router-link>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Pakiety Portrety -->
-    <div v-if="activeCategory === 'portrety'" class="py-20 px-4 bg-dark">
-      <div class="max-w-7xl mx-auto">
-        <div class="grid md:grid-cols-3 gap-8">
-          <!-- BASIC -->
-          <div 
-            class="bg-gradient-to-br from-gray-900 to-gray-950 rounded-3xl p-10 border border-gray-800 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-2 relative"
-            data-aos="fade-up"
-            data-aos-delay="0"
-          >
-            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gray-800 px-6 py-2 rounded-full text-sm font-bold">
-              BASIC
-            </div>
-            <div class="text-center mb-8 pt-4">
-              <div class="text-6xl mb-4">📷</div>
-              <h3 class="text-3xl font-bold mb-4">Portret<br/>BASIC</h3>
-              <div class="text-6xl font-black text-primary mb-2">299 zł</div>
-              <div class="text-gray-400">8 zdjęć • 1 stylizacja</div>
-            </div>
-            <ul class="text-gray-300 space-y-3 mb-10 text-lg">
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Sesja 30 minut</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>8 zdjęć po obróbce</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Studio lub plener</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Podstawowy retusz</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-gray-600 text-2xl">✗</span>
-                <span class="text-gray-600">Zmiana stylizacji</span>
-              </li>
-            </ul>
-            <router-link
-              to="/booking"
-              class="block w-full text-center bg-gray-800 hover:bg-primary text-white py-4 rounded-full transition-all duration-500 font-bold hover:scale-105"
-            >
-              Rezerwuj
-            </router-link>
-          </div>
-
-          <!-- STANDARD - BESTSELLER -->
-          <div 
-            class="bg-gradient-to-br from-primary/20 to-gray-950 rounded-3xl p-10 border-2 border-primary transition-all duration-500 hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-2 relative scale-105"
-            data-aos="fade-up"
-            data-aos-delay="100"
-          >
-            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary px-6 py-2 rounded-full text-sm font-bold">
-              ⭐ BESTSELLER
-            </div>
-            <div class="text-center mb-8 pt-4">
-              <div class="text-6xl mb-4">🎭</div>
-              <h3 class="text-3xl font-bold mb-4">Portret<br/>STANDARD</h3>
-              <div class="text-6xl font-black text-primary mb-2">499 zł</div>
-              <div class="text-gray-400">12 zdjęć • 2 stylizacje</div>
-            </div>
-            <ul class="text-gray-300 space-y-3 mb-10 text-lg">
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Sesja 1 godzina</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>12 zdjęć po obróbce</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Studio lub plener</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Profesjonalny retusz</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>2 stylizacje</span>
-              </li>
-            </ul>
-            <router-link
-              to="/booking"
-              class="block w-full text-center bg-primary hover:bg-red-600 text-white py-4 rounded-full transition-all duration-500 font-bold hover:scale-105 shadow-lg shadow-primary/50"
-            >
-              Rezerwuj
-            </router-link>
-          </div>
-
-          <!-- PREMIUM -->
-          <div 
-            class="bg-gradient-to-br from-gray-900 to-gray-950 rounded-3xl p-10 border border-gray-800 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-2 relative"
-            data-aos="fade-up"
-            data-aos-delay="200"
-          >
-            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-yellow-600 px-6 py-2 rounded-full text-sm font-bold">
-              PREMIUM
-            </div>
-            <div class="text-center mb-8 pt-4">
-              <div class="text-6xl mb-4">👑</div>
-              <h3 class="text-3xl font-bold mb-4">Portret<br/>PREMIUM</h3>
-              <div class="text-6xl font-black text-primary mb-2">799 zł</div>
-              <div class="text-gray-400">20 zdjęć • 3+ stylizacje</div>
-            </div>
-            <ul class="text-gray-300 space-y-3 mb-10 text-lg">
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Sesja 2 godziny</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>20 zdjęć po obróbce</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Studio + plener</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>Profesjonalny retusz + beauty</span>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="text-primary text-2xl">✓</span>
-                <span>3+ stylizacje + makeup artist</span>
-              </li>
-            </ul>
-            <router-link
-              to="/booking"
-              class="block w-full text-center bg-yellow-600 hover:bg-yellow-700 text-white py-4 rounded-full transition-all duration-500 font-bold hover:scale-105"
-            >
-              Rezerwuj
-            </router-link>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tabela porównawcza -->
-    <div class="py-32 px-4 bg-black">
-      <div class="max-w-7xl mx-auto">
-        <h2 class="text-5xl font-black text-center mb-16" data-aos="fade-up">
-          Porównanie <span class="text-primary">Pakietów</span>
-        </h2>
-
-        <!-- Mobile: Accordion style -->
-        <div class="md:hidden space-y-4">
-          <div 
-            v-for="(feature, index) in currentComparisonFeatures"
-            :key="index"
-            class="bg-gray-900 rounded-xl p-6"
-            data-aos="fade-up"
-            :data-aos-delay="index * 50"
-          >
-            <h4 class="font-bold text-lg mb-4">{{ feature.name }}</h4>
-            <div class="space-y-2 text-sm">
-              <div class="flex justify-between">
-                <span class="text-gray-400">Basic:</span>
-                <span>{{ feature.basic }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-gray-400">Standard:</span>
-                <span class="text-primary font-bold">{{ feature.standard }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-gray-400">Premium:</span>
-                <span>{{ feature.premium }}</span>
-              </div>
-            </div>
-          </div>
+      <div id="pk-panel" role="tabpanel" :aria-labelledby="`pk-tab-${active}`">
+        <div :key="active" class="pk">
+          <PackageCard v-for="(pkg, i) in current" :key="pkg.id" :pkg="pkg" show-summary :delay="i * 120" />
         </div>
 
-        <!-- Desktop: Table -->
-        <div class="hidden md:block overflow-x-auto" data-aos="fade-up">
-          <table class="w-full">
+        <div class="cmp-head" v-reveal>
+          <h2 class="display sec-title">
+            <span class="reveal-line"><span>Porównanie</span></span>
+            <span class="reveal-line"><span class="grad">pakietów</span></span>
+          </h2>
+        </div>
+        <div class="cmp-wrap glass edge" v-reveal>
+          <table :key="active" class="cmp">
+            <caption class="sr-only">Porównanie pakietów: {{ activeLabel }}</caption>
             <thead>
-              <tr class="border-b-2 border-gray-800">
-                <th class="text-left py-4 px-6 text-xl font-bold">Funkcja</th>
-                <th class="text-center py-4 px-6 text-xl font-bold">Basic</th>
-                <th class="text-center py-4 px-6 text-xl font-bold bg-primary/10 border-x-2 border-primary">
-                  Standard <span class="text-primary">⭐</span>
-                </th>
-                <th class="text-center py-4 px-6 text-xl font-bold">Premium</th>
+              <tr>
+                <th scope="col"><span class="sr-only">Cecha</span></th>
+                <th v-for="pkg in current" :key="pkg.id" scope="col" :class="{ hot: pkg.hot }">{{ pkg.name }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr 
-                v-for="(feature, index) in currentComparisonFeatures"
-                :key="index"
-                class="border-b border-gray-800 hover:bg-gray-900/50 transition-colors"
-              >
-                <td class="py-4 px-6 font-semibold">{{ feature.name }}</td>
-                <td class="text-center py-4 px-6 text-gray-400">{{ feature.basic }}</td>
-                <td class="text-center py-4 px-6 text-primary font-bold bg-primary/5 border-x-2 border-primary/20">
-                  {{ feature.standard }}
+              <tr v-for="(row, r) in rows" :key="row[0]" :style="{ '--r': r * 50 + 'ms' }">
+                <th scope="row">{{ row[0] }}</th>
+                <td v-for="(cell, c) in row.slice(1)" :key="c" :class="{ hot: current[c]?.hot, last: r === rows.length - 1 }">
+                  <template v-if="cell">{{ cell }}</template>
+                  <template v-else><span aria-hidden="true" class="none">—</span><span class="sr-only">brak</span></template>
                 </td>
-                <td class="text-center py-4 px-6 text-gray-400">{{ feature.premium }}</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- FAQ Section -->
-    <div class="py-32 px-4 bg-dark">
-      <div class="max-w-4xl mx-auto">
-        <h2 class="text-5xl font-black text-center mb-16" data-aos="fade-up">
-          Często zadawane <span class="text-primary">pytania</span>
+    <!-- FAQ -->
+    <section class="wrap sec faq-sec">
+      <div class="faq-side">
+        <p class="idx hud mb-[18px]" v-reveal>FAQ</p>
+        <h2 class="display sec-title" v-reveal>
+          <span class="reveal-line"><span>Często</span></span>
+          <span class="reveal-line"><span>zadawane</span></span>
+          <span class="reveal-line"><span class="grad">pytania</span></span>
         </h2>
+      </div>
+      <FaqList :items="faqs" />
+    </section>
 
-        <div class="space-y-4">
-          <div 
-            v-for="(faq, index) in faqs"
-            :key="index"
-            class="bg-gray-900 rounded-xl overflow-hidden"
-            data-aos="fade-up"
-            :data-aos-delay="index * 50"
-          >
-            <button
-              @click="toggleFaq(index)"
-              class="w-full text-left p-6 flex justify-between items-center hover:bg-gray-800 transition-colors"
-            >
-              <span class="text-xl font-bold pr-4">{{ faq.question }}</span>
-              <span class="text-3xl text-primary transition-transform duration-300" :class="{ 'rotate-45': faq.open }">
-                +
-              </span>
-            </button>
-            <div 
-  v-show="faq.open"
-  class="px-6 pb-6 text-gray-400 leading-relaxed whitespace-pre-line"
->
-  {{ faq.answer }}
-</div>
+    <!-- CTA -->
+    <section class="wrap sec">
+      <div class="cta glass edge" v-reveal>
+        <h2 class="display cta-title">
+          <span class="reveal-line"><span>Nie możesz</span></span>
+          <span class="reveal-line"><span class="grad">się zdecydować?</span></span>
+        </h2>
+        <div class="cta-side">
+          <p class="text-mute">Skontaktuj się ze mną, a wspólnie dobierzemy pakiet.</p>
+          <div class="flex flex-wrap gap-3">
+            <router-link to="/contact" class="btn btn-v">Napisz do mnie</router-link>
+            <router-link to="/booking" class="btn btn-g edge">Zarezerwuj termin</router-link>
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- CTA -->
-    <div class="relative py-32 px-4 overflow-hidden">
-      <div class="absolute inset-0 bg-gradient-to-br from-primary via-red-700 to-black"></div>
-      <div class="absolute inset-0 bg-black/40"></div>
-      
-      <div class="max-w-4xl mx-auto text-center relative z-10" data-aos="zoom-in">
-        <h2 class="text-5xl md:text-6xl font-black mb-8">
-          Nie możesz się <span class="text-white">zdecydować</span>?
-        </h2>
-        <p class="text-xl md:text-2xl mb-12 text-white/90">
-          Skontaktuj się ze mną, a wspólnie dobierzemy idealny pakiet!
-        </p>
-        <div class="flex flex-col sm:flex-row justify-center gap-4">
-          <router-link
-            to="/contact"
-            class="bg-white hover:bg-gray-100 text-black px-12 py-5 rounded-lg transition-all duration-300 text-lg font-bold hover:shadow-2xl hover:-translate-y-1"
-          >
-            Napisz do mnie
-          </router-link>
-          <router-link
-            to="/booking"
-            class="bg-transparent border-2 border-white hover:bg-white hover:text-black text-white px-12 py-5 rounded-lg transition-all duration-300 text-lg font-bold"
-          >
-            Zarezerwuj termin
-          </router-link>
-        </div>
-      </div>
-    </div>
+    </section>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'Services',
-  data() {
-    return {
-      activeCategory: 'motoryzacja',
-      comparisonFeatures: {
-        motoryzacja: [
-          { name: 'Liczba zdjęć', basic: '15 zdjęć', standard: '25 zdjęć', premium: '40 zdjęć' },
-          { name: 'Czas sesji', basic: 'do 1h', standard: 'do 2h', premium: 'do 4h' },
-          { name: 'Lokalizacje', basic: '1 miejsce', standard: '2 miejsca', premium: '3+ miejsca' },
-          { name: 'Obróbka', basic: 'Podstawowa', standard: 'Zaawansowana', premium: 'Premium + retusz' },
-          { name: 'Video', basic: '✗', standard: '10-15s Reels', premium: '30-60s + montaż' },
-          { name: 'Czas realizacji', basic: '14 dni', standard: '7-10 dni', premium: '7 dni' },
-          { name: 'Cena', basic: '499 zł', standard: '799 zł', premium: '1299 zł' },
-        ],
-        portrety: [
-          { name: 'Liczba zdjęć', basic: '8 zdjęć', standard: '12 zdjęć', premium: '20 zdjęć' },
-          { name: 'Czas sesji', basic: '30 minut', standard: '1 godzina', premium: '2 godziny' },
-          { name: 'Miejsce', basic: 'Studio/Plener', standard: 'Studio/Plener', premium: 'Studio + Plener' },
-          { name: 'Retusz', basic: 'Podstawowy', standard: 'Profesjonalny', premium: 'Premium + beauty' },
-          { name: 'Stylizacje', basic: '1', standard: '2', premium: '3+ z MUA' },
-          { name: 'Czas realizacji', basic: '14 dni', standard: '7-10 dni', premium: '7 dni' },
-          { name: 'Cena', basic: '299 zł', standard: '499 zł', premium: '799 zł' },
-        ]
-      },
-  faqs: [
+<script setup>
+import { computed, ref } from 'vue'
+import PackageCard from '../components/PackageCard.vue'
+import SegmentTabs from '../components/SegmentTabs.vue'
+import FaqList from '../components/FaqList.vue'
+import { packages, comparison } from '../data/packages'
+
+const categories = [
+  { key: 'moto', label: 'Motoryzacja' },
+  { key: 'portrait', label: 'Portrety' },
+]
+const active = ref('moto')
+const activeLabel = computed(() => categories.find((c) => c.key === active.value).label)
+const current = computed(() => packages[active.value])
+const rows = computed(() => comparison[active.value])
+
+const faqs = [
   {
     question: 'Jak długo czekam na zdjęcia?',
-    answer: 'Czas realizacji zależy od wybranego pakietu:\n\n• Basic: 14 dni\n• Standard: 7-10 dni\n• Premium: 7 dni\n\nOferuję również ekspresową realizację w 3 dni za dodatkową opłatą 150 zł.',
-    open: false
+    answer:
+      'Czas realizacji zależy od wybranego pakietu:\n\n• Basic: 14 dni\n• Standard: 7–10 dni\n• Premium: 7 dni\n\nOferuję również ekspresową realizację w 3 dni za dodatkową opłatą 150 zł.',
   },
   {
     question: 'Czy mogę dokupić dodatkowe zdjęcia?',
-    answer: 'Tak! Po sesji otrzymasz galerię ze wszystkimi zdjęciami (nieobrobionymi). Możesz dokupić dodatkowe zdjęcia:\n\n• Pojedyncze zdjęcie: 30 zł/szt\n• Pakiet 5 zdjęć: 120 zł (24 zł/szt)\n• Pakiet 10 zdjęć: 200 zł (20 zł/szt)',
-    open: false
+    answer:
+      'Tak! Po sesji otrzymasz galerię ze wszystkimi zdjęciami (nieobrobionymi). Możesz dokupić dodatkowe zdjęcia:\n\n• Pojedyncze zdjęcie: 30 zł/szt\n• Pakiet 5 zdjęć: 120 zł (24 zł/szt)\n• Pakiet 10 zdjęć: 200 zł (20 zł/szt)',
   },
   {
     question: 'W jakiej formie otrzymam zdjęcia?',
-    answer: 'Wszystkie zdjęcia otrzymasz w formie cyfrowej:\n\n• Link do pobrania (ważny 30 dni)\n• Rozdzielczość: Full HD (gotowe do druku)\n• Format: JPG\n• Opcjonalnie: RAW za dodatkową opłatą\n\nZdjęcia będą gotowe do publikacji na social media i druku.',
-    open: false
+    answer:
+      'Wszystkie zdjęcia otrzymasz w formie cyfrowej:\n\n• Link do pobrania (ważny 30 dni)\n• Rozdzielczość: Full HD (gotowe do druku)\n• Format: JPG\n• Opcjonalnie: RAW za dodatkową opłatą\n\nZdjęcia będą gotowe do publikacji na social media i druku.',
   },
   {
     question: 'Czy muszę wpłacić zaliczkę?',
-    answer: 'Tak, aby zarezerwować termin:\n\n• Zaliczka: 30% wartości pakietu\n• Termin wpłaty: do 3 dni od rezerwacji\n• Pozostała kwota: po sesji, przed odbiorem zdjęć\n• Metody płatności: przelew, BLIK, gotówka',
-    open: false
+    answer:
+      'Tak, aby zarezerwować termin:\n\n• Zaliczka: 30% wartości pakietu\n• Termin wpłaty: do 3 dni od rezerwacji\n• Pozostała kwota: po sesji, przed odbiorem zdjęć\n• Metody płatności: przelew, BLIK, gotówka',
   },
   {
     question: 'Co jeśli pogoda będzie zła?',
-    answer: 'Dla sesji plenerowych:\n\n• Monitoruję prognozy na 48h przed sesją\n• W razie złej pogody kontaktuję się z Tobą\n• Przenosimy sesję na inny termin (bez dodatkowych opłat)\n• Możliwa zamiana na sesję studyjną\n\nTwoja wygoda i jakość zdjęć są priorytetem!',
-    open: false
+    answer:
+      'Dla sesji plenerowych:\n\n• Monitoruję prognozy na 48h przed sesją\n• W razie złej pogody kontaktuję się z Tobą\n• Przenosimy sesję na inny termin (bez dodatkowych opłat)\n• Możliwa zamiana na sesję studyjną\n\nTwoja wygoda i jakość zdjęć są priorytetem!',
   },
   {
     question: 'Czy mogę anulować rezerwację?',
-    answer: 'Warunki anulacji:\n\n• Do 7 dni przed: 100% zwrotu zaliczki\n• 3-7 dni przed: 50% zwrotu zaliczki\n• Mniej niż 3 dni: brak zwrotu\n\nMożesz też przełożyć termin bez dodatkowych opłat (do 2 tygodni od pierwotnej daty).',
-    open: false
-  }
+    answer:
+      'Warunki anulacji:\n\n• Do 7 dni przed: 100% zwrotu zaliczki\n• 3–7 dni przed: 50% zwrotu zaliczki\n• Mniej niż 3 dni: brak zwrotu\n\nMożesz też przełożyć termin bez dodatkowych opłat (do 2 tygodni od pierwotnej daty).',
+  },
 ]
-    }
-  },
-  computed: {
-    currentComparisonFeatures() {
-      return this.comparisonFeatures[this.activeCategory]
-    }
-  },
-  methods: {
-    toggleFaq(index) {
-      this.faqs[index].open = !this.faqs[index].open
-    }
-  }
-}
 </script>
 
 <style scoped>
-/* Smooth transitions */
-.rotate-45 {
-  transform: rotate(45deg);
+.sv {
+  position: relative;
+  z-index: 1; /* sits above the old global body::before glow */
+  background: var(--night);
+  padding-bottom: 150px;
+  overflow-x: clip; /* clip, not hidden, so the sticky tabs still stick */
+}
+.wrap {
+  position: relative;
+  max-width: 1312px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+@media (min-width: 768px) {
+  .wrap { padding: 0 32px; }
+}
+@media (min-width: 1376px) {
+  .wrap { padding: 0; }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.status i {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--focus);
+  box-shadow: 0 0 12px var(--focus);
+}
+.status i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--focus);
+  animation: ping 2.4s var(--ease-out) infinite;
+}
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.9; }
+  70%, 100% { transform: scale(3); opacity: 0; }
+}
+
+/* Hero */
+.hero {
+  padding-top: 144px;
+  z-index: 1;
+}
+.hero .status {
+  margin-bottom: 26px;
+}
+.sv-title {
+  font-size: clamp(44px, 10vw, 150px);
+}
+.sv-title .reveal-line:nth-child(2) {
+  padding-left: clamp(40px, 16vw, 260px);
+}
+.lead {
+  max-width: 460px;
+  margin: 28px 0 0 auto;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.8s 0.3s, transform 0.8s var(--ease-out) 0.3s;
+}
+.lead.revealed {
+  opacity: 1;
+  transform: none;
+}
+
+.sec {
+  padding-top: clamp(120px, 13vw, 190px);
+}
+.sec-title {
+  font-size: clamp(36px, 5.3vw, 76px);
+}
+.idx::after {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s var(--ease-out) 0.2s;
+}
+.idx.revealed::after {
+  transform: scaleX(1);
+}
+
+/* Packages */
+.pk-sec {
+  padding-top: clamp(64px, 8vw, 110px);
+}
+.tabs-row {
+  position: sticky;
+  top: 92px;
+  z-index: 20;
+  display: flex;
+  margin-bottom: 28px;
+  pointer-events: none;
+}
+.pk {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 900px) {
+  .pk { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Comparison table */
+.cmp-head {
+  padding-top: clamp(100px, 11vw, 160px);
+  margin-bottom: 36px;
+}
+.cmp-wrap {
+  border-radius: 28px;
+  overflow-x: auto;
+  padding: 8px clamp(2px, 2vw, 24px);
+}
+.cmp {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.cmp th,
+.cmp td {
+  padding: 18px clamp(6px, 1.4vw, 20px);
+  text-align: center;
+  border-bottom: 1px solid rgba(72, 56, 109, 0.55);
+  font-size: clamp(13px, 1.3vw, 16px);
+}
+@media (max-width: 480px) {
+  .cmp th,
+  .cmp td { padding: 14px 4px; font-size: 12.5px; }
+  .cmp tbody th { padding-left: 8px; }
+}
+.cmp tbody tr:last-child th,
+.cmp tbody tr:last-child td {
+  border-bottom: 0;
+}
+.cmp thead th {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: clamp(13px, 1.3vw, 15px);
+  color: var(--paper);
+}
+.cmp tbody th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--mute);
+}
+.cmp td {
+  color: var(--paper);
+}
+/* The recommended column glows */
+.cmp .hot {
+  background: rgba(126, 42, 214, 0.16);
+}
+.cmp thead .hot {
+  color: var(--lilac);
+  box-shadow: inset 0 2px 0 var(--lilac2);
+}
+.cmp .last {
+  font-variation-settings: "wdth" 125;
+  font-weight: 600;
+  font-size: clamp(15px, 1.7vw, 22px);
+}
+.none {
+  color: rgba(169, 166, 201, 0.45);
+}
+/* Rows slide in one after another */
+.cmp tbody tr {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.5s calc(var(--r) + 0.2s), transform 0.6s var(--ease-out) calc(var(--r) + 0.2s), background-color 0.3s;
+}
+.cmp-wrap.revealed tbody tr {
+  opacity: 1;
+  transform: none;
+}
+.cmp tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* FAQ: title on the left stays in view while answers open on the right */
+.faq-sec {
+  display: grid;
+  gap: 36px 64px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .faq-sec { grid-template-columns: 0.8fr 1.2fr; }
+  .faq-side {
+    position: sticky;
+    top: 120px;
+  }
+}
+
+/* CTA */
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px 40px;
+  padding: clamp(32px, 5vw, 64px);
+  border-radius: 36px;
+  background: radial-gradient(700px 300px at 0% 0%, rgba(126, 42, 214, 0.35), transparent 70%), var(--glass);
+}
+.cta-title {
+  font-size: clamp(30px, 4.6vw, 68px);
+}
+.cta-side {
+  max-width: 420px;
+}
+.cta-side p {
+  margin-bottom: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lead, .cmp tbody tr { opacity: 1; transform: none; }
 }
 </style>

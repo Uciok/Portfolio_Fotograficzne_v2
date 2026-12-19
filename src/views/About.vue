@@ -32,7 +32,6 @@
         <div class="me-shade" aria-hidden="true"></div>
         <span class="c tl" aria-hidden="true"></span><span class="c tr" aria-hidden="true"></span>
         <span class="c bl" aria-hidden="true"></span><span class="c br" aria-hidden="true"></span>
-        <div class="af" aria-hidden="true"><span class="af-label hud">AF oko</span></div>
       </figure>
     </section>
 
@@ -271,39 +270,6 @@ const gear = [
   opacity: 1;
   transform: none;
 }
-/* Focus box hunts, then locks on the face */
-.af {
-  position: absolute;
-  left: 31%;
-  top: 12%;
-  width: 22%;
-  height: 17%;
-  border: 2px solid var(--focus);
-  border-radius: 6px;
-  box-shadow: 0 0 14px rgba(92, 255, 176, 0.5);
-  opacity: 0;
-}
-.me.revealed .af {
-  animation: af-lock 1.3s var(--ease-out) 1.3s forwards;
-}
-@keyframes af-lock {
-  0% { opacity: 0; transform: scale(1.6); }
-  35% { opacity: 1; transform: scale(0.9); }
-  55% { transform: scale(1.06); }
-  75%, 100% { opacity: 1; transform: scale(1); }
-}
-.af-label {
-  position: absolute;
-  left: -2px;
-  top: calc(100% + 6px);
-  white-space: nowrap;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: rgba(0, 0, 38, 0.78);
-  color: var(--focus);
-  font-size: 12px;
-}
-
 /* Sections */
 .sec {
   padding-top: clamp(120px, 13vw, 190px);
@@ -525,7 +491,6 @@ const gear = [
   .lead, .cta-row, .story-body, .step, .gear-row, .me .c { opacity: 1; transform: none; }
   .me img { clip-path: none; transform: none; }
   .step::before { transform: none; }
-  .me .af { opacity: 1; animation: none; }
   .gear-img img { transform: none; }
 }
 </style>

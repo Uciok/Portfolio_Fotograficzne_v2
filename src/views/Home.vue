@@ -54,19 +54,7 @@
         <p>Cena obejmuje obróbkę każdego zdjęcia. Przy rezerwacji wpłacasz 30% zaliczki.</p>
       </div>
       <div class="pk">
-        <article v-for="(pkg, i) in packages" :key="pkg.name" class="pkg edge" :class="{ hot: pkg.hot }" v-tilt="4" v-reveal :style="{ '--d': i * 120 + 'ms' }">
-          <div class="pkg-spot" aria-hidden="true"></div>
-          <div class="orb" aria-hidden="true"></div>
-          <span class="tag">{{ pkg.tag }}</span>
-          <h3 class="pkg-name">{{ pkg.name }}</h3>
-          <p class="price">{{ pkg.price }} <small>zł</small></p>
-          <ul>
-            <li v-for="f in pkg.features" :key="f">{{ f }}</li>
-          </ul>
-          <router-link to="/booking" class="btn w-full" :class="pkg.hot ? 'btn-v' : 'btn-g edge'">
-            Wybierz {{ pkg.name }}
-          </router-link>
-        </article>
+        <PackageCard v-for="(pkg, i) in packages" :key="pkg.id" :pkg="pkg" items="highlights" :delay="i * 120" />
       </div>
       <p class="text-mute text-sm mt-6">
         Sesje portretowe od 299 zł.
@@ -101,6 +89,8 @@
 import ViewfinderFrame from '../components/ViewfinderFrame.vue'
 import PhotoCard from '../components/PhotoCard.vue'
 import LiquidWord from '../components/LiquidWord.vue'
+import PackageCard from '../components/PackageCard.vue'
+import { packages as allPackages } from '../data/packages'
 
 const heroLines = [
   { text: 'Zarezerwuj' },
@@ -122,11 +112,7 @@ const recent = [
 ]
 
 
-const packages = [
-  { name: 'Basic', tag: '1 godzina', price: 499, features: ['15 zdjęć po obróbce', '1 lokalizacja', 'Gotowe w 14 dni'] },
-  { name: 'Standard', tag: 'Najczęściej wybierany', price: 799, hot: true, features: ['25 zdjęć po obróbce', '2 lokalizacje', 'Wideo 10–15 s do rolek'] },
-  { name: 'Premium', tag: 'Do 4 godzin', price: 1299, features: ['40 zdjęć po obróbce', '3+ lokalizacje i sesja nocna', 'Wideo 30–60 s z montażem'] },
-]
+const packages = allPackages.moto
 </script>
 
 <style scoped>
@@ -243,91 +229,6 @@ const packages = [
 @media (min-width: 900px) {
   .pk { grid-template-columns: repeat(3, 1fr); }
 }
-.pkg {
-  position: relative;
-  border-radius: 24px;
-  padding: 34px;
-  overflow: hidden;
-  background: linear-gradient(160deg, rgba(33, 25, 69, 0.9), rgba(10, 8, 48, 0.6));
-}
-.pkg.hot {
-  background: linear-gradient(160deg, rgba(70, 36, 130, 0.85), rgba(20, 12, 70, 0.7));
-}
-.pkg.hot::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -1px;
-  transform: translateX(-50%);
-  width: 60%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #fff, transparent);
-  box-shadow: 0 0 30px 6px rgba(251, 176, 255, 0.6);
-}
-.orb {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  margin: 10px 0 30px 10px;
-  position: relative;
-  background: #05042a;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15), 0 0 0 10px rgba(126, 42, 214, 0.15),
-    0 0 0 22px rgba(126, 42, 214, 0.07), 0 0 40px 10px rgba(192, 126, 255, 0.35);
-}
-.orb::after {
-  content: "";
-  position: absolute;
-  inset: 20px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff, var(--lilac2) 45%, var(--violet));
-}
-.tag {
-  position: absolute;
-  right: 30px;
-  top: 34px;
-  font-size: 13px;
-  color: var(--lilac);
-  border: 1px solid rgba(251, 176, 255, 0.35);
-  border-radius: 999px;
-  padding: 4px 12px;
-}
-.pkg-name {
-  text-transform: uppercase;
-  font-size: 26px;
-}
-.price {
-  font-variation-settings: "wdth" 125;
-  font-weight: 600;
-  font-size: 64px;
-  line-height: 1.1;
-  margin: 16px 0 6px;
-}
-.price small {
-  font-size: 20px;
-  color: var(--mute);
-}
-.pkg ul {
-  list-style: none;
-  margin: 22px 0 30px;
-  padding: 0;
-  color: var(--mute);
-}
-.pkg li {
-  padding: 10px 0;
-  border-top: 1px solid rgba(72, 56, 109, 0.6);
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.pkg li::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--lilac2);
-  box-shadow: 0 0 8px var(--lilac2);
-}
-
 /* CTA */
 .cta {
   margin-top: clamp(110px, 12vw, 170px);
@@ -405,57 +306,6 @@ const packages = [
   transform: scaleX(1);
 }
 
-/* Packages: rise in, tilt and a spotlight under the pointer */
-.pkg {
-  --rx: 0deg;
-  --ry: 0deg;
-  --mx: 50%;
-  --my: 0%;
-  opacity: 0;
-  transform: perspective(1000px) translateY(40px) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: opacity 0.8s var(--d), transform 0.9s var(--ease-out) var(--d), box-shadow 0.4s;
-}
-.pkg.revealed {
-  opacity: 1;
-  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
-}
-.pkg.revealed:hover {
-  transition: opacity 0.8s, transform 0.2s, box-shadow 0.4s;
-  box-shadow: 0 30px 90px -30px rgba(126, 42, 214, 0.9);
-}
-.pkg-spot {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(380px circle at var(--mx) var(--my), rgba(192, 126, 255, 0.22), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.4s;
-  pointer-events: none;
-}
-.pkg:hover .pkg-spot {
-  opacity: 1;
-}
-.orb {
-  transition: transform 0.6s var(--ease-out), box-shadow 0.6s;
-}
-.pkg:hover .orb {
-  transform: scale(1.08);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 12px rgba(126, 42, 214, 0.25),
-    0 0 0 26px rgba(126, 42, 214, 0.1), 0 0 60px 16px rgba(192, 126, 255, 0.55);
-}
-.orb::after {
-  animation: orb 5s ease-in-out infinite;
-}
-@keyframes orb {
-  50% { transform: scale(0.82); filter: hue-rotate(25deg); }
-}
-.pkg li {
-  transition: color 0.3s, padding-left 0.3s var(--ease-out);
-}
-.pkg li:hover {
-  color: var(--paper);
-  padding-left: 6px;
-}
-
 /* CTA: slow zoom on reveal, parallax, brackets close in */
 .cta {
   --p: 0;
@@ -486,6 +336,6 @@ const packages = [
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pkg, .cta-corners .c { opacity: 1; transform: none; }
+  .cta-corners .c { opacity: 1; transform: none; }
 }
 </style>
