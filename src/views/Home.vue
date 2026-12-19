@@ -46,38 +46,8 @@
       </div>
     </section>
 
-    <!-- Motoryzacja -->
-    <section class="word" aria-labelledby="word-title" v-parallax>
-      <div class="ring ring-b" aria-hidden="true"></div>
-      <div class="ring" aria-hidden="true"></div>
-      <div class="ring ring-dash" aria-hidden="true"></div>
-      <div class="liquid-wrap">
-        <LiquidWord text="Motoryzacja" heading-id="word-title" />
-      </div>
-      <div class="scanline" aria-hidden="true"></div>
-      <div class="floor-grid word-floor" aria-hidden="true"></div>
-    </section>
-
-    <!-- Night -->
-    <section class="night">
-      <div class="wrap">
-        <p class="idx hud mb-[18px]" v-reveal>Sesje nocne</p>
-        <div class="head" v-reveal>
-          <h2 class="display sec-title">
-            <span class="reveal-line"><span>Po <span class="grad">zmroku</span></span></span>
-          </h2>
-        </div>
-        <div class="split">
-          <PhotoCard :photo="night[0]" :caption="false" class="split-a" :delay="0" />
-          <PhotoCard :photo="night[1]" :caption="false" class="split-b" :delay="140" />
-          <PhotoCard :photo="night[2]" :caption="false" class="split-c" :delay="260" />
-          <PhotoCard :photo="night[3]" :caption="false" class="split-d" :delay="380" />
-        </div>
-      </div>
-    </section>
-
     <!-- Packages -->
-    <section class="wrap pt-8">
+    <section class="wrap sec">
       <p class="idx hud mb-[18px]" v-reveal>Cennik</p>
       <div class="head" v-reveal>
         <h2 class="display sec-title"><span class="reveal-line"><span>Pakiety</span></span></h2>
@@ -151,7 +121,6 @@ const recent = [
   { photo: byId('dsc00713'), pos: 'center' },
 ]
 
-const night = ['dsc02430', 'dsc02624', 'dsc02632', 'dsc02466'].map(byId)
 
 const packages = [
   { name: 'Basic', tag: '1 godzina', price: 499, features: ['15 zdjęć po obróbce', '1 lokalizacja', 'Gotowe w 14 dni'] },
@@ -264,69 +233,6 @@ const packages = [
 }
 @media (min-width: 1024px) {
   .grid4 { grid-template-columns: repeat(4, 1fr); }
-}
-
-/* Motoryzacja */
-.word {
-  position: relative;
-  height: clamp(420px, 42vw, 620px);
-  margin-top: clamp(100px, 12vw, 170px);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.scanline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 41%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--lilac), transparent);
-  box-shadow: 0 0 24px 4px rgba(251, 176, 255, 0.5);
-}
-.word-floor {
-  bottom: -170px;
-}
-.ring {
-  position: absolute;
-  width: min(560px, 90vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid rgba(192, 126, 255, 0.25);
-}
-.ring-b {
-  width: min(760px, 120vw);
-  border-color: rgba(192, 126, 255, 0.12);
-}
-
-/* Night */
-.night {
-  position: relative;
-  margin-top: 140px;
-  padding: 120px 0;
-}
-.night::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--night), #04021c 25%, #04021c 75%, var(--night));
-  z-index: -1;
-}
-.split {
-  display: grid;
-  gap: 18px;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: 240px;
-}
-@media (min-width: 1024px) {
-  .split {
-    grid-template-columns: 1.25fr 1fr 1fr;
-    grid-template-rows: 261px 261px;
-  }
-  .split-a { grid-row: span 2; }
-  .split-b { grid-column: 2; grid-row: 1; }
-  .split-c { grid-column: 2; grid-row: 2; }
-  .split-d { grid-column: 3; grid-row: 1 / span 2; }
 }
 
 /* Packages */
@@ -499,49 +405,6 @@ const packages = [
   transform: scaleX(1);
 }
 
-/* Motoryzacja: the liquid word drifts gently with scroll, rings turn */
-.word {
-  --p: 0;
-}
-.liquid-wrap {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  transform: translateX(calc(var(--p) * 3%));
-}
-.scanline {
-  transform: translateY(calc(var(--p) * -120px));
-}
-.ring {
-  transform: scale(calc(1 + var(--p) * 0.06));
-}
-.ring-dash {
-  width: min(660px, 105vw);
-  border: 0;
-  background: conic-gradient(from 0deg, rgba(251, 176, 255, 0.7) 0 6deg, transparent 6deg 30deg,
-      rgba(192, 126, 255, 0.5) 30deg 33deg, transparent 33deg 120deg,
-      rgba(251, 176, 255, 0.7) 120deg 124deg, transparent 124deg 360deg);
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
-  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
-  animation: spin 26s linear infinite;
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* Night: photos switch on like lights */
-.night :deep(.revealed .media img) {
-  animation: lights-on 1.4s steps(1, end) var(--d) both;
-}
-@keyframes lights-on {
-  0% { filter: brightness(0.15); }
-  12% { filter: brightness(1.1); }
-  18% { filter: brightness(0.3); }
-  30% { filter: brightness(1.15); }
-  38% { filter: brightness(0.55); }
-  50%, 100% { filter: brightness(1); }
-}
-
 /* Packages: rise in, tilt and a spotlight under the pointer */
 .pkg {
   --rx: 0deg;
@@ -624,6 +487,5 @@ const packages = [
 
 @media (prefers-reduced-motion: reduce) {
   .pkg, .cta-corners .c { opacity: 1; transform: none; }
-  .night :deep(.media img) { animation: none; }
 }
 </style>
