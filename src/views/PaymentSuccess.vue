@@ -80,11 +80,13 @@
 </template>
 
 <script>
+import { useCart } from '../composables/useCart'
+
 export default {
   name: 'PaymentSuccess',
   mounted() {
-    // Wyczyść koszyk po udanej płatności
-    localStorage.removeItem('cart')
+    // Wyczyść koszyk po udanej płatności (także licznik w nawigacji)
+    useCart().clear()
   }
 }
 </script>

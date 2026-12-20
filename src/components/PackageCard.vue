@@ -11,7 +11,7 @@
         <span v-if="f.ok === false" class="sr-only">Nie zawiera: </span>{{ f.text }}
       </li>
     </ul>
-    <router-link to="/booking" class="btn w-full" :class="pkg.hot ? 'btn-v' : 'btn-g edge'">
+    <router-link :to="{ path: '/booking', query: { pakiet: pkg.id } }" class="btn w-full" :class="pkg.hot ? 'btn-v' : 'btn-g edge'">
       Wybierz {{ pkg.name }}
     </router-link>
   </article>

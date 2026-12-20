@@ -1,6 +1,6 @@
 <template>
-  <div class="tabs glass edge" role="tablist" :aria-label="label" :style="{ '--i': index, '--n': options.length }">
-    <span class="pill" aria-hidden="true"></span>
+  <div ref="root" class="tabs glass edge" role="tablist" :aria-label="label" :style="{ '--n': options.length }">
+    <span class="pill" aria-hidden="true" :style="pillStyle"></span>
     <button
       v-for="(o, i) in options"
       :id="`${idPrefix}-${o.key}`"
@@ -24,8 +24,9 @@
 <script setup>
 // Pill-style tab switcher (v-model = selected key). Arrow keys move between
 // tabs; the panel it controls should have id=panelId and
-// aria-labelledby=`${idPrefix}-${key}`.
-import { computed, ref } from 'vue'
+// aria-labelledby=`${idPrefix}-${key}`. The highlight is measured from the
+// selected tab, so it fits any label width, also when the row scrolls.
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = defineProps({
   modelValue: { type: String, required: true },
@@ -36,8 +37,32 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 
+const root = ref(null)
 const els = ref([])
 const index = computed(() => Math.max(0, props.options.findIndex((o) => o.key === props.modelValue)))
+
+const pillStyle = ref({ opacity: 0 })
+const place = () => {
+  const el = els.value[index.value]
+  if (!el) return
+  pillStyle.value = { width: `${el.offsetWidth}px`, transform: `translateX(${el.offsetLeft}px)` }
+  // Keep the selected tab visible when the row scrolls sideways
+  const r = root.value
+  if (r && r.scrollWidth > r.clientWidth) {
+    r.scrollTo({ left: el.offsetLeft - (r.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' })
+  }
+}
+watch(index, () => nextTick(place))
+watch(() => props.options.map((o) => o.label + (o.count ?? '')).join(), () => nextTick(place))
+
+let ro
+onMounted(() => {
+  place()
+  ro = new ResizeObserver(place)
+  ro.observe(root.value)
+  document.fonts?.ready.then(place)
+})
+onBeforeUnmount(() => ro?.disconnect())
 
 const move = (i) => {
   const n = props.options.length
@@ -49,11 +74,10 @@ const move = (i) => {
 
 <style scoped>
 .tabs {
-  --i: 0;
   --n: 2;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-columns: repeat(var(--n), auto);
   padding: 5px;
   border-radius: 999px;
   pointer-events: auto;
@@ -63,13 +87,11 @@ const move = (i) => {
   position: absolute;
   top: 5px;
   bottom: 5px;
-  left: 5px;
-  width: calc((100% - 10px) / var(--n));
+  left: 0;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--violet-hi), var(--violet));
   box-shadow: 0 0 22px rgba(126, 42, 214, 0.7);
-  transform: translateX(calc(var(--i) * 100%));
-  transition: transform 0.5s var(--ease-out);
+  transition: transform 0.5s var(--ease-out), width 0.5s var(--ease-out), opacity 0.3s;
 }
 .tab {
   position: relative;

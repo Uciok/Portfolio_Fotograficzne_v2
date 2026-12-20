@@ -18,6 +18,16 @@
       </nav>
 
       <div class="hidden lg:flex items-center gap-5 text-sm text-mute">
+        <button
+          v-if="cartCount"
+          type="button"
+          class="cart-btn glass edge"
+          :aria-label="`Koszyk, ${cartCount} ${cartCount === 1 ? 'produkt' : cartCount < 5 ? 'produkty' : 'produktów'}`"
+          @click="cartOpen = true"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="cart-count">{{ cartCount }}</span>
+        </button>
         <template v-if="user">
           <router-link to="/dashboard" class="hover:text-paper transition-colors">Panel</router-link>
           <button @click="handleLogout" class="hover:text-paper transition-colors">Wyloguj</button>
@@ -26,9 +36,20 @@
         <router-link to="/booking" class="btn btn-v">Zarezerwuj sesję</router-link>
       </div>
 
+      <div class="lg:hidden flex items-center gap-2">
+        <button
+          v-if="cartCount"
+          type="button"
+          class="cart-btn glass edge"
+          :aria-label="`Koszyk, ${cartCount} ${cartCount === 1 ? 'produkt' : cartCount < 5 ? 'produkty' : 'produktów'}`"
+          @click="cartOpen = true"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="cart-count">{{ cartCount }}</span>
+        </button>
       <button
         @click="mobileMenuOpen = !mobileMenuOpen"
-        class="lg:hidden glass edge rounded-full w-11 h-11 grid place-items-center"
+        class="glass edge rounded-full w-11 h-11 grid place-items-center"
         :aria-expanded="mobileMenuOpen"
         aria-controls="mobile-menu"
         :aria-label="mobileMenuOpen ? 'Zamknij menu' : 'Otwórz menu'"
@@ -38,6 +59,7 @@
           <path v-else stroke-linecap="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
+      </div>
     </div>
 
     <transition name="drop">
@@ -72,6 +94,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import { useAuth } from '../composables/useAuth'
 import Logo from './Logo.vue'
+import { useCart } from '../composables/useCart'
 
 const { user, logout } = useAuth()
 const router = useRouter()
@@ -79,6 +102,7 @@ const route = useRoute()
 const toast = useToast()
 const mobileMenuOpen = ref(false)
 const scrolled = ref(false)
+const { count: cartCount, open: cartOpen } = useCart()
 
 const navLinks = [
   { name: 'Portfolio', path: '/portfolio' },
@@ -124,6 +148,43 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 1px 0 rgba(72, 56, 109, 0.6);
+}
+.cart-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  transition: background-color 0.3s, transform 0.3s var(--ease-out);
+  animation: cart-in 0.5s var(--ease-out);
+}
+.cart-btn:hover {
+  background: rgba(126, 42, 214, 0.45);
+  transform: scale(1.06);
+}
+.cart-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, var(--violet-hi), var(--violet));
+  box-shadow: 0 0 12px rgba(126, 42, 214, 0.9);
+}
+@keyframes cart-in {
+  from { transform: scale(0.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cart-btn { animation: none; }
 }
 .nav-inner {
   max-width: 1440px;

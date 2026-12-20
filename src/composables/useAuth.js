@@ -77,6 +77,7 @@ export const useAuth = () => {
       "auth/wrong-password": "Nieprawidłowe hasło",
       "auth/invalid-credential": "Nieprawidłowy email lub hasło",
       "auth/too-many-requests": "Za dużo prób. Spróbuj później",
+      "auth/network-request-failed": "Brak połączenia. Sprawdź internet i spróbuj ponownie",
     };
     return errors[code] || "Wystąpił nieznany błąd";
   };

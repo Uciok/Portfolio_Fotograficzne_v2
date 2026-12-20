@@ -97,7 +97,7 @@ const year = new Date().getFullYear()
   background-size: 100% 1px;
 }
 .fbig {
-  font-size: clamp(56px, 12.4vw, 178px);
+  font-size: clamp(28px, 11.8vw, 172px);
   color: transparent;
   background: linear-gradient(90deg, transparent 0 40%, rgba(251, 176, 255, 0.85) 50%, transparent 60% 100%) no-repeat;
   background-size: 300% 100%;

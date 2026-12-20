@@ -560,3 +560,100 @@ button {
     transform: none;
   }
 }
+
+/* Form fields (Kontakt, later Booking and Login) */
+.nova .field {
+  display: grid;
+  gap: 8px;
+}
+.nova .label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--paper);
+}
+.nova .label .req {
+  color: var(--lilac);
+  margin-left: 2px;
+}
+.nova .label .opt {
+  font-weight: 400;
+  color: var(--mute);
+  margin-left: 6px;
+}
+.nova .input {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(72, 56, 109, 0.9);
+  background: rgba(0, 0, 38, 0.55);
+  color: var(--paper);
+  font: inherit;
+  transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+}
+.nova .input::placeholder {
+  color: rgba(169, 166, 201, 0.55);
+}
+.nova .input:hover {
+  border-color: rgba(192, 126, 255, 0.55);
+}
+.nova .input:focus {
+  outline: none;
+  border-color: var(--lilac2);
+  background: rgba(0, 0, 38, 0.75);
+  box-shadow: 0 0 0 4px rgba(192, 126, 255, 0.18);
+}
+.nova .input[aria-invalid="true"] {
+  border-color: #ff6b8b;
+  box-shadow: 0 0 0 4px rgba(255, 107, 139, 0.15);
+}
+.nova textarea.input {
+  resize: vertical;
+  min-height: 140px;
+  line-height: 1.6;
+}
+.nova .field-error {
+  font-size: 13px;
+  color: #ff8fa6;
+}
+/* Pill-shaped radio choices */
+.nova .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.nova .choice {
+  position: relative;
+}
+.nova .choice input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.nova .choice span {
+  display: block;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(72, 56, 109, 0.9);
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.25s, background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.nova .choice:hover span {
+  color: var(--paper);
+  border-color: rgba(192, 126, 255, 0.55);
+}
+.nova .choice input:checked + span {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--violet-hi), var(--violet));
+  box-shadow: 0 0 18px rgba(126, 42, 214, 0.6);
+}
+.nova .choice input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
