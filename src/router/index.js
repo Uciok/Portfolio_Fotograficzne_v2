@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router";
 import Home from "../views/Home.vue";
+import { auth } from "../firebase/config";
+import { authReady } from "../composables/useAuth";
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -47,26 +50,31 @@ const router = createRouter({
       path: "/dashboard",
       name: "dashboard",
       component: () => import("../views/Dashboard.vue"),
+      meta: { requiresAuth: true },
     },
     {
       path: "/galleries",
       name: "galleries",
       component: () => import("../views/MyGalleries.vue"),
+      meta: { requiresAuth: true },
     },
     {
       path: "/gallery/:id",
       name: "gallery",
       component: () => import("../views/Gallery.vue"),
+      meta: { requiresAuth: true },
     },
     {
       path: "/my-purchases",
       name: "my-purchases",
       component: () => import("../views/MyPurchases.vue"),
+      meta: { requiresAuth: true },
     },
     {
       path: "/profile",
       name: "profile",
       component: () => import("../views/Profile.vue"),
+      meta: { requiresAuth: true },
     },
     {
       path: "/checkout",
@@ -93,6 +101,15 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     return { top: 0, behavior: "smooth" };
   },
+});
+
+// Wait for Firebase to restore the session before deciding, then send guests
+// to the login page and bring them back afterwards
+router.beforeEach(async (to) => {
+  if (!to.meta.requiresAuth) return true;
+  await authReady;
+  if (auth.currentUser) return true;
+  return { path: "/login", query: { redirect: to.fullPath } };
 });
 
 export default router;

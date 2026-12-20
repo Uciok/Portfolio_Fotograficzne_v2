@@ -12,9 +12,14 @@ const user = ref(null);
 const error = ref(null);
 const loading = ref(false);
 
-// Sprawdź czy user jest zalogowany
+// Resolves once Firebase has restored the session (or found none), so a hard
+// reload on a protected page doesn't bounce a signed-in user to /login
+let markReady;
+export const authReady = new Promise((resolve) => (markReady = resolve));
+
 onAuthStateChanged(auth, (currentUser) => {
   user.value = currentUser;
+  markReady();
 });
 
 export const useAuth = () => {

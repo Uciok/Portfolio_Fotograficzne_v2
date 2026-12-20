@@ -657,3 +657,122 @@ button {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
+
+/* Account pages (galleries, purchases, profile): shared page shell */
+.nova.acc {
+  position: relative;
+  z-index: 1; /* sits above the old global body::before glow */
+  min-height: 100vh;
+  background: var(--night);
+  padding-bottom: 150px;
+  overflow-x: clip;
+}
+.nova .acc-wrap {
+  position: relative;
+  max-width: 1312px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+@media (min-width: 768px) {
+  .nova .acc-wrap { padding: 0 32px; }
+}
+@media (min-width: 1376px) {
+  .nova .acc-wrap { padding: 0; }
+}
+.nova .acc-body {
+  padding-top: clamp(32px, 4.5vw, 56px);
+}
+
+/* Glass panel used for empty, error and form states */
+.nova .acc-panel {
+  border-radius: 32px;
+  padding: clamp(24px, 4vw, 48px);
+  background: radial-gradient(700px 300px at 0% 0%, rgba(126, 42, 214, 0.3), transparent 70%), var(--glass);
+}
+.nova .acc-empty {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.nova .acc-empty-title {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 600;
+}
+.nova .acc-empty .acc-actions-row {
+  margin-top: 10px;
+}
+.nova .acc-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.nova .acc-alert {
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 107, 139, 0.4);
+  background: rgba(255, 107, 139, 0.1);
+  color: #ffb3c3;
+}
+
+/* Loading shimmer */
+.nova .acc-skel {
+  border-radius: 24px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  background-size: 200% 100%;
+  animation: acc-shimmer 1.4s linear infinite;
+}
+@keyframes acc-shimmer {
+  to { background-position: -200% 0; }
+}
+
+/* Small status pill */
+.nova .acc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #8ff0c0;
+  background: rgba(90, 230, 160, 0.12);
+  border: 1px solid rgba(90, 230, 160, 0.35);
+}
+.nova .acc-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nova .acc-pill[data-tone="wait"] {
+  color: #ffd48a;
+  background: rgba(255, 196, 92, 0.12);
+  border-color: rgba(255, 196, 92, 0.35);
+}
+.nova .acc-pill[data-tone="bad"] {
+  color: #ff8fa6;
+  background: rgba(255, 107, 139, 0.12);
+  border-color: rgba(255, 107, 139, 0.35);
+}
+
+.nova .btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+.nova .acc-spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: acc-spin 0.8s linear infinite;
+}
+@keyframes acc-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova .acc-skel, .nova .acc-spin { animation: none; }
+}

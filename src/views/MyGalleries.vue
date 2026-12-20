@@ -1,175 +1,206 @@
 <template>
-  <div class="my-galleries bg-dark min-h-screen pt-32 px-4 pb-20">
-    <div class="max-w-7xl mx-auto">
-      <!-- Header -->
-      <div class="mb-12" data-aos="fade-up">
-        <h1 class="text-5xl font-black mb-4">
-          Moje <span class="text-primary">Galerie</span>
-        </h1>
-        <p class="text-gray-400 text-lg">Twoje zdjęcia ze sesji</p>
-      </div>
-
-      <!-- Loading -->
-      <div v-if="loading" class="text-center py-20">
-        <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary"></div>
-        <p class="text-gray-400 mt-4">Ładowanie galerii...</p>
-      </div>
-
-      <!-- Error -->
-      <div v-else-if="error" class="bg-red-500/10 border border-red-500 text-red-500 px-6 py-4 rounded-xl">
-        {{ error }}
-      </div>
-
-      <!-- Empty State -->
-      <div v-else-if="galleries.length === 0" class="text-center py-20" data-aos="fade-up">
-        <svg class="w-24 h-24 mx-auto mb-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-        </svg>
-        <h2 class="text-2xl font-bold mb-4">Brak galerii</h2>
-        <p class="text-gray-400 mb-8">Nie masz jeszcze przypisanych żadnych galerii ze zdjęciami.</p>
-        <router-link to="/contact" class="inline-block bg-primary hover:bg-red-600 text-white px-8 py-3 rounded-lg font-bold transition-all duration-300">
-          Skontaktuj się
-        </router-link>
-      </div>
-
-      <!-- Galleries Grid -->
-      <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <router-link
-          v-for="(gallery, index) in galleries"
-          :key="gallery.id"
-          :to="`/gallery/${gallery.id}`"
-          class="group relative overflow-hidden rounded-2xl bg-gray-900 border border-gray-800 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-2"
-          :data-aos="'fade-up'"
-          :data-aos-delay="index * 100"
-        >
-          <!-- Cover Image -->
-          <div class="aspect-[16/9] overflow-hidden">
-            <img
-              :src="gallery.coverImage"
-              :alt="gallery.title"
-              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-            />
-          </div>
-
-          <!-- Info -->
-          <div class="p-6">
-            <h3 class="text-2xl font-bold mb-2 group-hover:text-primary transition-colors">
-              {{ gallery.title }}
-            </h3>
-            <p class="text-gray-400 text-sm mb-4">{{ gallery.description }}</p>
-            
-            <!-- Stats -->
-            <div class="flex items-center gap-4 text-sm text-gray-500">
-              <div class="flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-                <span>{{ gallery.photos?.length || 0 }} zdjęć</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-                <span>{{ formatDate(gallery.createdAt) }}</span>
-              </div>
-            </div>
-
-            <!-- CTA -->
-            <div class="mt-4 flex items-center gap-2 text-primary font-semibold text-sm">
-              <span>Otwórz galerię</span>
-              <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-              </svg>
-            </div>
-          </div>
-        </router-link>
-      </div>
+  <div class="acc nova">
+    <div class="ambient" aria-hidden="true">
+      <div class="grid-bg"></div><div class="spot spot-l"></div><div class="spot spot-r"></div><div class="beam"></div>
     </div>
+
+    <AccountHero lead="Twoje zdjęcia z sesji">
+      <template #title>Moje <span class="grad">galerie</span></template>
+    </AccountHero>
+
+    <section class="acc-wrap acc-body" aria-live="polite">
+      <div v-if="loading" class="grid" aria-label="Wczytywanie galerii">
+        <div v-for="n in 2" :key="n" class="acc-skel sk"></div>
+      </div>
+
+      <div v-else-if="error" class="acc-panel glass edge acc-empty">
+        <p class="acc-alert">{{ error }}</p>
+        <button type="button" class="btn btn-g edge" @click="fetchGalleries">Spróbuj ponownie</button>
+      </div>
+
+      <div v-else-if="galleries.length === 0" class="acc-panel glass edge acc-empty">
+        <p class="acc-empty-title">Brak galerii</p>
+        <p class="text-mute">Nie masz jeszcze przypisanych żadnych galerii ze zdjęciami. Galeria pojawi się tutaj po sesji.</p>
+        <div class="acc-actions-row">
+          <router-link to="/booking" class="btn btn-v">Zarezerwuj sesję</router-link>
+          <router-link to="/contact" class="btn btn-g edge">Skontaktuj się</router-link>
+        </div>
+      </div>
+
+      <div v-else class="grid">
+        <router-link
+          v-for="(g, i) in galleries"
+          :key="g.id"
+          :to="`/gallery/${g.id}`"
+          class="card"
+          :class="{ wide: galleries.length % 2 === 1 && i === 0 }"
+        >
+          <span class="cover">
+            <img v-if="g.coverImage" :src="g.coverImage" alt="" loading="lazy" decoding="async" />
+            <span v-else class="no-cover" aria-hidden="true"></span>
+          </span>
+          <span class="info">
+            <span class="meta hud">
+              {{ photoCount(g) }}<template v-if="g.createdAt">, {{ formatDate(g.createdAt) }}</template>
+            </span>
+            <span class="name">{{ g.title }}</span>
+            <span v-if="g.description" class="desc">{{ g.description }}</span>
+          </span>
+          <span class="go" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" /><path d="M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </router-link>
+      </div>
+    </section>
   </div>
 </template>
 
-<script>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuth } from '../composables/useAuth'
-import { collection, query, where, getDocs } from 'firebase/firestore'
+<script setup>
+import { onMounted, ref } from 'vue'
+import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../firebase/config'
+import { useAuth } from '../composables/useAuth'
+import AccountHero from '../components/AccountHero.vue'
 
-export default {
-  name: 'MyGalleries',
-  setup() {
-  const router = useRouter()
-  const { user } = useAuth()
-  
-  const galleries = ref([])
-  const loading = ref(true)
-  const error = ref(null)
+const { user } = useAuth()
+const galleries = ref([])
+const loading = ref(true)
+const error = ref('')
 
-  // Pobierz galerie użytkownika
-  const fetchGalleries = async () => {
-    // Czekaj aż user się załaduje
-    if (!user.value) {
-      console.log('Waiting for user...')
-      setTimeout(fetchGalleries, 100) // Spróbuj ponownie za 100ms
-      return
-    }
+const plural = (n, one, few, many) => {
+  if (n === 1) return one
+  const d = n % 10
+  const t = n % 100
+  return d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many
+}
+const photoCount = (g) => {
+  const n = g.photos?.length || 0
+  return `${n} ${plural(n, 'zdjęcie', 'zdjęcia', 'zdjęć')}`
+}
+const formatDate = (ts) =>
+  ts?.toDate ? ts.toDate().toLocaleDateString('pl-PL', { year: 'numeric', month: 'long', day: 'numeric' }) : ''
 
-    try {
-      loading.value = true
-      error.value = null
-
-      console.log('Fetching galleries for user:', user.value.uid)
-
-      const q = query(
-        collection(db, 'galleries'),
-        where('clientId', '==', user.value.uid)
-      )
-
-      const querySnapshot = await getDocs(q)
-      galleries.value = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }))
-
-      console.log('Found galleries:', galleries.value.length)
-
-    } catch (err) {
-      console.error('Error fetching galleries:', err)
-      error.value = 'Nie udało się pobrać galerii. Spróbuj ponownie później.'
-    } finally {
-      loading.value = false
-    }
-  }
-
-  // Format daty
-  const formatDate = (timestamp) => {
-    if (!timestamp) return ''
-    const date = timestamp.toDate()
-    return date.toLocaleDateString('pl-PL', { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    })
-  }
-
-  onMounted(() => {
-    // Redirect jeśli nie zalogowany
-    if (!user.value) {
-      router.push({ 
-        path: '/login', 
-        query: { redirect: '/galleries' } 
-      })
-    } else {
-      fetchGalleries()
-    }
-  })
-
-  return {
-    galleries,
-    loading,
-    error,
-    formatDate
+const fetchGalleries = async () => {
+  loading.value = true
+  error.value = ''
+  try {
+    const snap = await getDocs(query(collection(db, 'galleries'), where('clientId', '==', user.value.uid)))
+    galleries.value = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)) // newest first
+  } catch {
+    error.value = 'Nie udało się pobrać galerii. Spróbuj ponownie później.'
+  } finally {
+    loading.value = false
   }
 }
-}
+
+// The router guard waits for the session, so the user is known here
+onMounted(() => user.value && fetchGalleries())
 </script>
+
+<style scoped>
+.grid {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
+}
+@media (min-width: 768px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+  .wide { grid-column: 1 / -1; }
+  .wide .cover { aspect-ratio: 21 / 9; }
+}
+.sk {
+  aspect-ratio: 4 / 3;
+  border-radius: 28px;
+}
+
+.card {
+  position: relative;
+  display: block;
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--paper);
+  background: var(--glass);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  transition: transform 0.5s var(--ease-out), box-shadow 0.4s;
+}
+.card:hover,
+.card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 1px rgba(192, 126, 255, 0.45) inset, 0 30px 60px -30px rgba(126, 42, 214, 0.9);
+}
+.cover {
+  display: block;
+  aspect-ratio: 4 / 3;
+}
+.cover img,
+.no-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease-out);
+}
+.no-cover {
+  background: radial-gradient(400px 260px at 30% 30%, rgba(126, 42, 214, 0.5), transparent 70%), #0a0830;
+}
+.card:hover .cover img {
+  transform: scale(1.04);
+}
+/* text sits on a dark fade over the bottom of the photo */
+.info {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  gap: 6px;
+  padding: clamp(20px, 3vw, 32px);
+  padding-right: 88px;
+  background: linear-gradient(0deg, rgba(2, 2, 30, 0.92) 0%, rgba(2, 2, 30, 0.6) 60%, transparent);
+  z-index: 1;
+}
+.meta {
+  color: var(--lilac);
+}
+.name {
+  font-variation-settings: "wdth" 125;
+  font-weight: 600;
+  font-size: clamp(22px, 2.6vw, 34px);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.desc {
+  color: rgba(234, 230, 255, 0.75);
+  font-size: 15px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.go {
+  position: absolute;
+  right: clamp(20px, 3vw, 32px);
+  bottom: clamp(20px, 3vw, 32px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(3, 3, 44, 0.5);
+  backdrop-filter: blur(8px);
+  transition: background 0.3s, border-color 0.3s, transform 0.4s var(--ease-out);
+}
+.card:hover .go {
+  background: var(--violet);
+  border-color: transparent;
+  transform: translateX(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card:hover, .card:focus-visible { transform: none; }
+  .card:hover .cover img { transform: none; }
+}
+</style>

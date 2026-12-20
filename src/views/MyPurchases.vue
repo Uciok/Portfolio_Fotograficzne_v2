@@ -1,238 +1,267 @@
 <template>
-  <div class="my-purchases bg-dark min-h-screen pt-32 px-4 pb-20">
-    <div class="max-w-7xl mx-auto">
-      <!-- Header -->
-      <div class="mb-12" data-aos="fade-up">
-        <h1 class="text-5xl font-black mb-4">
-          Moje <span class="text-primary">Zakupy</span>
-        </h1>
-        <p class="text-gray-400 text-lg">Twoje zakupione presety i produkty</p>
-      </div>
-
-      <!-- Loading -->
-      <div v-if="loading" class="text-center py-20">
-        <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary"></div>
-        <p class="text-gray-400 mt-4">Ładowanie zakupów...</p>
-      </div>
-
-      <!-- Error -->
-      <div v-else-if="error" class="bg-red-500/10 border border-red-500 text-red-500 px-6 py-4 rounded-xl mb-8">
-        {{ error }}
-      </div>
-
-      <!-- Empty State -->
-      <div v-else-if="purchases.length === 0" class="text-center py-20" data-aos="fade-up">
-        <svg class="w-24 h-24 mx-auto mb-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-        </svg>
-        <h2 class="text-2xl font-bold mb-4">Brak zakupów</h2>
-        <p class="text-gray-400 mb-8">Nie masz jeszcze żadnych zakupionych produktów.</p>
-        <router-link 
-          to="/shop" 
-          class="inline-block bg-primary hover:bg-red-600 text-white px-8 py-3 rounded-lg font-bold transition-all duration-300"
-        >
-          Przejdź do sklepu
-        </router-link>
-      </div>
-
-      <!-- Purchases List -->
-      <div v-else class="space-y-6">
-        <div
-          v-for="(purchase, index) in purchases"
-          :key="purchase.id"
-          class="bg-gradient-to-br from-gray-900 to-gray-950 rounded-2xl p-6 border border-gray-800 hover:border-primary/50 transition-all duration-300"
-          :data-aos="'fade-up'"
-          :data-aos-delay="index * 50"
-        >
-          <div class="flex flex-col md:flex-row gap-6">
-            <!-- Product Image -->
-            <div class="w-full md:w-48 h-48 rounded-xl overflow-hidden flex-shrink-0">
-              <img
-                :src="purchase.productImage"
-                :alt="purchase.productName"
-                class="w-full h-full object-cover"
-              />
-            </div>
-
-            <!-- Product Info -->
-            <div class="flex-1">
-              <div class="flex justify-between items-start mb-4">
-                <div>
-                  <h3 class="text-2xl font-bold mb-2">{{ purchase.productName }}</h3>
-                  <p class="text-gray-400 text-sm mb-2">
-                    Zakupiono: {{ formatDate(purchase.purchaseDate) }}
-                  </p>
-                  <div class="flex items-center gap-2">
-                    <span
-                      :class="{
-                        'bg-green-500/20 text-green-500': purchase.status === 'completed',
-                        'bg-yellow-500/20 text-yellow-500': purchase.status === 'pending',
-                        'bg-red-500/20 text-red-500': purchase.status === 'failed'
-                      }"
-                      class="px-3 py-1 rounded-full text-xs font-semibold"
-                    >
-                      {{ getStatusText(purchase.status) }}
-                    </span>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <div class="text-3xl font-black text-primary">{{ purchase.price }} zł</div>
-                </div>
-              </div>
-
-              <!-- Download Button -->
-              <div class="flex gap-4">
-                
-                 <a v-if="purchase.status === 'completed'"
-                  :href="purchase.downloadUrl"
-                  target="_blank"
-                  class="bg-primary hover:bg-red-600 text-white px-6 py-3 rounded-lg font-bold transition-all duration-300 inline-flex items-center gap-2"
-                >
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                  </svg>
-                  Pobierz produkt
-                </a>
-                <button
-                  @click="copyDownloadLink(purchase.downloadUrl)"
-                  class="bg-gray-800 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-bold transition-all duration-300 inline-flex items-center gap-2"
-                >
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                  </svg>
-                  Kopiuj link
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Info -->
-      <div class="mt-12 p-6 bg-blue-500/10 border border-blue-500/50 rounded-xl" data-aos="fade-up">
-        <div class="flex gap-4">
-          <svg class="w-6 h-6 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-          </svg>
-          <div>
-            <div class="font-bold text-blue-400 mb-1">Twoje zakupy</div>
-            <div class="text-gray-300 text-sm">
-              Linki do pobrania są ważne bezterminowo. Możesz pobrać produkty wielokrotnie. 
-              Jeśli masz problem z pobraniem, <router-link to="/contact" class="text-primary hover:underline">skontaktuj się z nami</router-link>.
-            </div>
-          </div>
-        </div>
-      </div>
+  <div class="acc nova">
+    <div class="ambient" aria-hidden="true">
+      <div class="grid-bg"></div><div class="spot spot-l"></div><div class="spot spot-r"></div><div class="beam"></div>
     </div>
+
+    <AccountHero lead="Twoje zakupione presety i produkty">
+      <template #title>Moje <span class="grad">zakupy</span></template>
+      <template v-if="purchases.length" #actions>
+        <router-link to="/shop" class="btn btn-g edge">Przejdź do sklepu</router-link>
+      </template>
+    </AccountHero>
+
+    <section class="acc-wrap acc-body" aria-live="polite">
+      <div v-if="loading" class="list" aria-label="Wczytywanie zakupów">
+        <div v-for="n in 3" :key="n" class="acc-skel sk"></div>
+      </div>
+
+      <div v-else-if="error" class="acc-panel glass edge acc-empty">
+        <p class="acc-alert">{{ error }}</p>
+        <button type="button" class="btn btn-g edge" @click="fetchPurchases">Spróbuj ponownie</button>
+      </div>
+
+      <div v-else-if="purchases.length === 0" class="acc-panel glass edge acc-empty">
+        <p class="acc-empty-title">Brak zakupów</p>
+        <p class="text-mute">Nie masz jeszcze żadnych zakupionych produktów.</p>
+        <div class="acc-actions-row">
+          <router-link to="/shop" class="btn btn-v">Przejdź do sklepu</router-link>
+        </div>
+      </div>
+
+      <template v-else>
+        <ul class="list" role="list">
+          <li v-for="p in purchases" :key="p.id" class="item">
+            <span class="thumb">
+              <img v-if="p.productImage" :src="p.productImage" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="main">
+              <span class="name">{{ p.productName }}</span>
+              <span class="sub">
+                <span class="date">{{ formatDate(p.purchaseDate) }}</span>
+                <span class="acc-pill" :data-tone="tone(p.status)">{{ statusText(p.status) }}</span>
+              </span>
+            </span>
+            <span class="price display">{{ formatPrice(p.price) }}</span>
+            <span class="acts">
+              <a
+                v-if="p.status === 'completed' && p.downloadUrl"
+                :href="p.downloadUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-v"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 4v12" /><path d="M6 10l6 6 6-6" /><path d="M4 20h16" />
+                </svg>
+                Pobierz<span class="sr-only"> {{ p.productName }}</span>
+              </a>
+              <button
+                v-if="p.downloadUrl"
+                type="button"
+                class="btn btn-g edge copy"
+                :aria-label="`Kopiuj link do ${p.productName}`"
+                @click="copyLink(p)"
+              >
+                <svg v-if="copied === p.id" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+                <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" />
+                </svg>
+                <span>{{ copied === p.id ? 'Skopiowano' : 'Kopiuj link' }}</span>
+              </button>
+              <span v-if="!(p.status === 'completed' && p.downloadUrl)" class="wait-note">
+                {{ p.status === 'failed' ? 'Płatność nie doszła do skutku' : 'Link pojawi się po zaksięgowaniu płatności' }}
+              </span>
+            </span>
+          </li>
+        </ul>
+
+        <p class="note text-mute">
+          Linki do pobrania są ważne bezterminowo. Możesz pobrać produkty wielokrotnie.
+          Jeśli masz problem z pobraniem, <router-link to="/contact">skontaktuj się ze mną</router-link>.
+        </p>
+      </template>
+    </section>
   </div>
 </template>
 
-<script>
-import { ref, onMounted } from 'vue'
-import { useAuth } from '../composables/useAuth'
-import { useRouter } from 'vue-router'
+<script setup>
+import { onMounted, ref } from 'vue'
 import { useToast } from 'vue-toastification'
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore'
+import { collection, getDocs, query, where } from 'firebase/firestore'
 import { db } from '../firebase/config'
+import { useAuth } from '../composables/useAuth'
+import AccountHero from '../components/AccountHero.vue'
 
-export default {
-  name: 'MyPurchases',
-  setup() {
-    const { user } = useAuth()
-    const router = useRouter()
-    const toast = useToast()
-    const success = (m) => toast.success(m)
+const { user } = useAuth()
+const toast = useToast()
 
-    if (!user.value) {
-      router.push('/login')
-    }
+const purchases = ref([])
+const loading = ref(true)
+const error = ref('')
+const copied = ref(null)
 
-    const purchases = ref([])
-    const loading = ref(true)
-    const error = ref(null)
-
-    // Fetch purchases
-    const fetchPurchases = async () => {
-      if (!user.value) {
-        setTimeout(fetchPurchases, 100)
-        return
-      }
-
-      try {
-        loading.value = true
-        error.value = null
-
-        console.log('🔍 Fetching purchases for user:', user.value.uid)
-
-        const q = query(
-          collection(db, 'purchases'),
-          where('userId', '==', user.value.uid),
-          orderBy('purchaseDate', 'desc')
-        )
-
-        const querySnapshot = await getDocs(q)
-        
-        console.log('📦 Query snapshot size:', querySnapshot.size)
-        
-        purchases.value = querySnapshot.docs.map(doc => {
-          console.log('📄 Document:', doc.id, doc.data())
-          return {
-            id: doc.id,
-            ...doc.data()
-          }
-        })
-
-        console.log('✅ Total purchases:', purchases.value.length)
-
-      } catch (err) {
-        console.error('❌ Error fetching purchases:', err)
-        error.value = 'Nie udało się pobrać historii zakupów.'
-      } finally {
-        loading.value = false
-      }
-    }
-
-    // Format date
-    const formatDate = (timestamp) => {
-      if (!timestamp) return ''
-      const date = timestamp.toDate()
-      return date.toLocaleDateString('pl-PL', { 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      })
-    }
-
-    // Status text
-    const getStatusText = (status) => {
-      const statuses = {
-        completed: 'Zakończone',
-        pending: 'Oczekujące',
-        failed: 'Nieudane'
-      }
-      return statuses[status] || status
-    }
-
-    // Copy download link
-    const copyDownloadLink = (url) => {
-      navigator.clipboard.writeText(url)
-      success('Link skopiowany do schowka!')
-    }
-
-    onMounted(() => {
-      fetchPurchases()
-    })
-
-    return {
-  purchases,       
-  loading,         
-  error,            
-  formatDate,
-  getStatusText,
-  copyDownloadLink
-}
+const fetchPurchases = async () => {
+  loading.value = true
+  error.value = ''
+  try {
+    // Sorted here instead of orderBy, so the query needs no composite index
+    const snap = await getDocs(query(collection(db, 'purchases'), where('userId', '==', user.value.uid)))
+    purchases.value = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.purchaseDate?.seconds || 0) - (a.purchaseDate?.seconds || 0))
+  } catch {
+    error.value = 'Nie udało się pobrać historii zakupów.'
+  } finally {
+    loading.value = false
   }
 }
+
+const formatDate = (ts) =>
+  ts?.toDate
+    ? ts.toDate().toLocaleDateString('pl-PL', { year: 'numeric', month: 'long', day: 'numeric' })
+    : 'Przetwarzanie'
+const formatPrice = (v) => (typeof v === 'number' ? `${v.toLocaleString('pl-PL')} zł` : '')
+
+const STATUS = { completed: 'Opłacone', pending: 'Oczekujące', failed: 'Nieudane' }
+const statusText = (s) => STATUS[s] || 'Oczekujące'
+const tone = (s) => (s === 'completed' ? 'ok' : s === 'failed' ? 'bad' : 'wait')
+
+let copiedTimer
+const copyLink = async (p) => {
+  try {
+    await navigator.clipboard.writeText(p.downloadUrl)
+    copied.value = p.id
+    clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => (copied.value = null), 2000)
+  } catch {
+    toast.error('Nie udało się skopiować linku.')
+  }
+}
+
+// The router guard waits for the session, so the user is known here
+onMounted(() => user.value && fetchPurchases())
 </script>
+
+<style scoped>
+.list {
+  display: grid;
+  gap: 12px;
+}
+.sk {
+  height: 128px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "thumb main price"
+    "acts acts acts";
+  align-items: center;
+  gap: 18px 20px;
+  padding: clamp(14px, 2vw, 20px);
+  border-radius: 24px;
+  background: var(--glass);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  transition: box-shadow 0.35s;
+}
+.item:hover {
+  box-shadow: 0 0 0 1px rgba(192, 126, 255, 0.35) inset;
+}
+@media (min-width: 900px) {
+  .item {
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: "thumb main price acts";
+    gap: 28px;
+  }
+}
+.thumb {
+  grid-area: thumb;
+  width: clamp(64px, 8vw, 96px);
+  aspect-ratio: 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(120px 90px at 30% 30%, rgba(126, 42, 214, 0.5), transparent 70%), #0a0830;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.main {
+  grid-area: main;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.name {
+  font-size: clamp(17px, 1.8vw, 22px);
+  font-weight: 600;
+}
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.date {
+  color: var(--mute);
+  font-size: 14px;
+}
+.price {
+  grid-area: price;
+  font-size: clamp(20px, 2.2vw, 30px);
+  color: var(--lilac);
+  white-space: nowrap;
+}
+.acts {
+  grid-area: acts;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.acts .btn {
+  padding: 11px 20px;
+  font-size: 14px;
+}
+.wait-note {
+  color: var(--mute);
+  font-size: 14px;
+}
+@media (min-width: 900px) {
+  /* same width with or without buttons, so prices line up */
+  .acts {
+    width: 270px;
+    justify-content: flex-end;
+    text-align: right;
+  }
+}
+@media (max-width: 899px) {
+  .acts .btn {
+    flex: 1 1 auto;
+  }
+}
+
+.note {
+  margin-top: 28px;
+  max-width: 70ch;
+  font-size: 15px;
+}
+.note a {
+  color: var(--lilac);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.note a:hover {
+  color: var(--paper);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+</style>

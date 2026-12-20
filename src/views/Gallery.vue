@@ -1,235 +1,285 @@
 <template>
-  <div class="gallery bg-dark min-h-screen pt-32 px-4 pb-20">
-    <div class="max-w-7xl mx-auto">
-      <!-- Loading -->
-      <div v-if="loading" class="text-center py-20">
-        <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary"></div>
-        <p class="text-gray-400 mt-4">Ładowanie galerii...</p>
-      </div>
-
-      <!-- Error -->
-      <div v-else-if="error" class="bg-red-500/10 border border-red-500 text-red-500 px-6 py-4 rounded-xl mb-8">
-        {{ error }}
-      </div>
-
-      <!-- Gallery Content -->
-      <div v-else-if="gallery">
-        <!-- Header -->
-        <div class="mb-12" data-aos="fade-up">
-          <router-link to="/galleries" class="inline-flex items-center gap-2 text-gray-400 hover:text-primary transition-colors mb-6">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-            </svg>
-            Powrót do galerii
-          </router-link>
-
-          <h1 class="text-5xl font-black mb-4">
-            {{ gallery.title }}
-          </h1>
-          <p class="text-gray-400 text-lg mb-4">{{ gallery.description }}</p>
-          
-          <div class="flex items-center gap-6 text-sm text-gray-500">
-            <div class="flex items-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-              </svg>
-              <span>{{ gallery.photos?.length || 0 }} zdjęć</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-              </svg>
-              <span>{{ formatDate(gallery.createdAt) }}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Photos Grid -->
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          <div
-            v-for="(photo, index) in gallery.photos"
-            :key="photo.id"
-            class="group relative overflow-hidden rounded-2xl bg-gray-900 border border-gray-800 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20"
-            :data-aos="'fade-up'"
-            :data-aos-delay="index * 50"
-          >
-            <!-- Photo -->
-            <div class="aspect-[4/3] overflow-hidden">
-              <img
-                :src="photo.url"
-                :alt="photo.filename"
-                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-              />
-            </div>
-            
-            <!-- Download Button -->
-            <div class="p-4">
-              
-                <a :href="photo.url"
-                :download="photo.filename"
-                target="_blank"
-                class="w-full bg-primary hover:bg-red-600 text-white py-3 rounded-lg font-bold transition-all duration-300 hover:scale-105 inline-flex items-center justify-center gap-2"
-              >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                </svg>
-                Pobierz zdjęcie
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Download All Button -->
-        <div class="text-center" data-aos="fade-up">
-          <button
-            @click="downloadAll"
-            :disabled="downloading"
-            class="bg-gray-800 hover:bg-gray-700 text-white px-12 py-4 rounded-lg font-bold transition-all duration-300 hover:scale-105 inline-flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-          >
-            <svg v-if="!downloading" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-            </svg>
-            <div v-else class="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-white"></div>
-            <span v-if="!downloading">Pobierz wszystkie ({{ gallery.photos?.length || 0 }})</span>
-            <span v-else>Pakowanie...</span>
-          </button>
-        </div>
-      </div>
+  <div class="acc nova">
+    <div class="ambient" aria-hidden="true">
+      <div class="grid-bg"></div><div class="spot spot-l"></div><div class="spot spot-r"></div><div class="beam"></div>
     </div>
+
+    <AccountHero
+      :title="gallery?.title || (loading ? 'Galeria' : 'Galeria niedostępna')"
+      :back="{ to: '/galleries', label: 'Moje galerie' }"
+    >
+      <template v-if="gallery" #lead>
+        <span class="lead-meta">{{ photoCount }}<template v-if="gallery.createdAt">, {{ formatDate(gallery.createdAt) }}</template></span>
+        <span v-if="gallery.description" class="lead-desc">{{ gallery.description }}</span>
+      </template>
+      <template v-if="photos.length" #actions>
+        <button type="button" class="btn btn-v" :disabled="zipping" @click="downloadAll">
+          <span v-if="zipping" class="acc-spin" aria-hidden="true"></span>
+          <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v12" /><path d="M6 10l6 6 6-6" /><path d="M4 20h16" />
+          </svg>
+          <span>{{ zipping ? `Pakowanie ${zipDone}/${photos.length}` : `Pobierz wszystkie (${photos.length})` }}</span>
+        </button>
+      </template>
+    </AccountHero>
+
+    <section class="acc-wrap acc-body" aria-live="polite">
+      <div v-if="loading" class="masonry" aria-label="Wczytywanie zdjęć">
+        <div v-for="n in 6" :key="n" class="acc-skel sk" :style="{ aspectRatio: n % 3 ? '4 / 3' : '3 / 4' }"></div>
+      </div>
+
+      <div v-else-if="error" class="acc-panel glass edge acc-empty">
+        <p class="acc-empty-title">{{ error }}</p>
+        <p class="text-mute">Sprawdź, czy jesteś zalogowany na właściwe konto, albo napisz do mnie.</p>
+        <div class="acc-actions-row">
+          <router-link to="/galleries" class="btn btn-v">Moje galerie</router-link>
+          <router-link to="/contact" class="btn btn-g edge">Skontaktuj się</router-link>
+        </div>
+      </div>
+
+      <div v-else-if="!photos.length" class="acc-panel glass edge acc-empty">
+        <p class="acc-empty-title">Zdjęcia są jeszcze w obróbce</p>
+        <p class="text-mute">Pojawią się tutaj, gdy tylko będą gotowe.</p>
+      </div>
+
+      <ul v-else class="masonry" role="list">
+        <li v-for="(p, i) in photos" :key="p.id" class="tile">
+          <button type="button" class="open" :aria-label="`Powiększ zdjęcie ${i + 1}: ${p.label}`" @click="open = i">
+            <img :src="p.src" alt="" loading="lazy" decoding="async" />
+          </button>
+          <button
+            type="button"
+            class="dl"
+            :aria-label="`Pobierz ${p.label}`"
+            :disabled="saving === p.id"
+            @click="downloadOne(p)"
+          >
+            <span v-if="saving === p.id" class="acc-spin" aria-hidden="true"></span>
+            <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v12" /><path d="M6 10l6 6 6-6" /><path d="M4 20h16" />
+            </svg>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <Lightbox v-model:index="open" :items="photos" />
   </div>
 </template>
 
-<script>
-import { ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useAuth } from '../composables/useAuth'
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { useToast } from 'vue-toastification'
 import { doc, getDoc } from 'firebase/firestore'
 import { db } from '../firebase/config'
-import JSZip from 'jszip'
+import { useAuth } from '../composables/useAuth'
+import AccountHero from '../components/AccountHero.vue'
+import Lightbox from '../components/Lightbox.vue'
 
-export default {
-  name: 'Gallery',
-  setup() {
-    const route = useRoute()
-    const router = useRouter()
-    const { user } = useAuth()
+const route = useRoute()
+const toast = useToast()
+const { user } = useAuth()
 
-    const gallery = ref(null)
-    const loading = ref(true)
-    const error = ref(null)
-    const downloading = ref(false)
+const gallery = ref(null)
+const loading = ref(true)
+const error = ref('')
+const open = ref(null)
+const saving = ref(null)
+const zipping = ref(false)
+const zipDone = ref(0)
 
-    // Pobierz galerię
-    const fetchGallery = async () => {
-      if (!user.value) {
-        router.push('/login')
-        return
-      }
+// Shape the stored photos for the grid and the Lightbox
+const photos = computed(() =>
+  (gallery.value?.photos || [])
+    .filter((p) => p?.url)
+    .map((p, i) => ({
+      id: p.id || `p${i}`,
+      src: p.url,
+      filename: p.filename || `zdjecie-${i + 1}.jpg`,
+      title: gallery.value.title,
+      label: p.filename || `Zdjęcie ${i + 1}`,
+    })),
+)
 
-      try {
-        loading.value = true
-        error.value = null
+const plural = (n, one, few, many) => {
+  if (n === 1) return one
+  const d = n % 10
+  const t = n % 100
+  return d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many
+}
+const photoCount = computed(() => `${photos.value.length} ${plural(photos.value.length, 'zdjęcie', 'zdjęcia', 'zdjęć')}`)
+const formatDate = (ts) =>
+  ts?.toDate ? ts.toDate().toLocaleDateString('pl-PL', { year: 'numeric', month: 'long', day: 'numeric' }) : ''
 
-        const galleryId = route.params.id
-        const docRef = doc(db, 'galleries', galleryId)
-        const docSnap = await getDoc(docRef)
-
-        if (docSnap.exists()) {
-          const data = docSnap.data()
-          
-          // Sprawdź czy użytkownik ma dostęp
-          if (data.clientId !== user.value.uid) {
-            error.value = 'Nie masz dostępu do tej galerii.'
-            return
-          }
-
-          gallery.value = {
-            id: docSnap.id,
-            ...data
-          }
-        } else {
-          error.value = 'Galeria nie została znaleziona.'
-        }
-      } catch (err) {
-        console.error('Error fetching gallery:', err)
-        error.value = 'Nie udało się pobrać galerii.'
-      } finally {
-        loading.value = false
-      }
+const fetchGallery = async () => {
+  loading.value = true
+  error.value = ''
+  try {
+    const snap = await getDoc(doc(db, 'galleries', route.params.id))
+    if (!snap.exists()) {
+      error.value = 'Galeria nie została znaleziona.'
+    } else if (snap.data().clientId !== user.value.uid) {
+      error.value = 'Nie masz dostępu do tej galerii.'
+    } else {
+      gallery.value = { id: snap.id, ...snap.data() }
     }
-
-    // Download all as ZIP
-    const downloadAll = async () => {
-      if (!gallery.value || !gallery.value.photos) return
-      
-      try {
-        downloading.value = true
-        
-        const zip = new JSZip()
-        const folder = zip.folder(gallery.value.title)
-        
-        // Pobierz wszystkie zdjęcia
-        const promises = gallery.value.photos.map(async (photo) => {
-          try {
-            const response = await fetch(photo.url)
-            const blob = await response.blob()
-            folder.file(photo.filename, blob)
-          } catch (err) {
-            console.error(`Error downloading ${photo.filename}:`, err)
-          }
-        })
-        
-        await Promise.all(promises)
-        
-        // Generuj ZIP
-        const content = await zip.generateAsync({ 
-          type: 'blob',
-          compression: 'DEFLATE',
-          compressionOptions: { level: 6 }
-        })
-        
-        // Pobierz ZIP
-        const link = document.createElement('a')
-        link.href = URL.createObjectURL(content)
-        link.download = `${gallery.value.title}.zip`
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-        
-        // Cleanup
-        URL.revokeObjectURL(link.href)
-        
-      } catch (err) {
-        console.error('Error downloading photos:', err)
-        alert('Nie udało się pobrać zdjęć. Spróbuj ponownie.')
-      } finally {
-        downloading.value = false
-      }
-    }
-
-    // Format daty
-    const formatDate = (timestamp) => {
-      if (!timestamp) return ''
-      const date = timestamp.toDate()
-      return date.toLocaleDateString('pl-PL', { 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
-      })
-    }
-
-    onMounted(() => {
-      fetchGallery()
-    })
-
-    return {
-      gallery,
-      loading,
-      error,
-      downloading,
-      downloadAll,
-      formatDate
-    }
+  } catch {
+    error.value = 'Nie udało się pobrać galerii.'
+  } finally {
+    loading.value = false
   }
 }
+
+const saveBlob = (blob, name) => {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+
+// A cross-origin <a download> just opens the image, so fetch it and save the blob
+const downloadOne = async (p) => {
+  saving.value = p.id
+  try {
+    const res = await fetch(p.src)
+    if (!res.ok) throw new Error(res.status)
+    saveBlob(await res.blob(), p.filename)
+  } catch {
+    window.open(p.src, '_blank', 'noopener') // fallback: open it so it can be saved by hand
+  } finally {
+    saving.value = null
+  }
+}
+
+const downloadAll = async () => {
+  zipping.value = true
+  zipDone.value = 0
+  let failed = 0
+  try {
+    const { default: JSZip } = await import('jszip')
+    const zip = new JSZip()
+    const folder = zip.folder(gallery.value.title || 'galeria')
+    await Promise.all(
+      photos.value.map(async (p) => {
+        try {
+          const res = await fetch(p.src)
+          if (!res.ok) throw new Error(res.status)
+          folder.file(p.filename, await res.blob())
+        } catch {
+          failed++
+        } finally {
+          zipDone.value++
+        }
+      }),
+    )
+    if (failed === photos.value.length) throw new Error('none')
+    // JPGs are already compressed, so storing them is just as small and much faster
+    saveBlob(await zip.generateAsync({ type: 'blob', compression: 'STORE' }), `${gallery.value.title || 'galeria'}.zip`)
+    if (failed) toast.warning(`Nie udało się dodać ${failed} z ${photos.value.length} zdjęć. Pobierz je pojedynczo.`)
+  } catch {
+    toast.error('Nie udało się pobrać zdjęć. Spróbuj ponownie.')
+  } finally {
+    zipping.value = false
+  }
+}
+
+// The router guard waits for the session, so the user is known here
+onMounted(() => user.value && fetchGallery())
 </script>
+
+<style scoped>
+.lead-meta {
+  display: block;
+  color: var(--lilac);
+}
+.lead-desc {
+  display: block;
+  margin-top: 6px;
+}
+
+.masonry {
+  columns: 1;
+  column-gap: clamp(12px, 1.6vw, 20px);
+}
+@media (min-width: 640px) {
+  .masonry { columns: 2; }
+}
+@media (min-width: 1100px) {
+  .masonry { columns: 3; }
+}
+.sk,
+.tile {
+  break-inside: avoid;
+  margin-bottom: clamp(12px, 1.6vw, 20px);
+}
+.sk {
+  border-radius: 20px;
+}
+
+.tile {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--glass);
+}
+.open {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.open img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 1s var(--ease-out), filter 0.4s;
+}
+.tile:hover .open img {
+  transform: scale(1.03);
+}
+.open:focus-visible {
+  outline-offset: -4px;
+}
+
+.dl {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--paper);
+  background: rgba(3, 3, 44, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.3s, background 0.3s, transform 0.3s var(--ease-out);
+}
+.dl:hover {
+  background: var(--violet);
+  border-color: transparent;
+}
+.dl:disabled {
+  cursor: progress;
+}
+/* on devices with a mouse, show the button on hover or keyboard focus only */
+@media (hover: hover) {
+  .dl {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  .tile:hover .dl,
+  .dl:focus-visible,
+  .dl:disabled {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile:hover .open img { transform: none; }
+}
+</style>
