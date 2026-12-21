@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Cloud Storage access from the browser. The site never uses the Storage SDK
+// directly: Instagram images and gallery photos are served through download
+// URLs that carry their own access token, which these rules don't affect.
+// Functions use the Admin SDK and are not bound by these rules.
+//
+// Known gap: purchase download links (functions/catalog.js) are plain
+// ?alt=media URLs with no token, so the preset ZIPs must stay readable by
+// anyone who knows the file name. Replace them with short-lived signed URLs
+// from a function, then delete the rule below.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{file} {
+      allow read: if file in [
+        'Automotive-Pro.zip',
+        'Portrait-Collection.zip',
+        'Complete-Collection.zip',
+        'moody-presets.zip',
+        'cinematic-pack.zip',
+        'Natural-Beauty.zip'
+      ];
+    }
+    // Everything else: no browser reads or writes.
+  }
+}

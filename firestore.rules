@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Firestore access from the browser. Cloud Functions use the Admin SDK and
+// are not bound by these rules: purchases (Stripe webhook), bookings and
+// bookingSlots (createBooking) and public/instagram (syncInstagram) are
+// written only there. Tests: rules-tests/firestore.test.js.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(field) {
+      return signedIn() && resource.data[field] == request.auth.uid;
+    }
+
+    function str(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function email(v) {
+      return str(v, 3, 254) && v.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // Own profile only (Profile.vue, Dashboard.vue).
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'phone', 'email', 'updatedAt'])
+        && validProfile(request.resource.data);
+
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['displayName', 'phone', 'email', 'updatedAt'])
+        && validProfile(request.resource.data);
+
+      function validProfile(d) {
+        return str(d.displayName, 0, 100)
+          && str(d.phone, 0, 30)
+          && d.email == request.auth.token.email
+          && d.updatedAt == request.time;
+      }
+    }
+
+    // Read own; written only by the Stripe webhook.
+    match /purchases/{id} {
+      allow read: if isOwner('userId');
+    }
+
+    // Read own; created by the photographer.
+    match /galleries/{id} {
+      allow read: if isOwner('clientId');
+    }
+
+    // Read own (Dashboard); created only through the createBooking function.
+    match /bookings/{id} {
+      allow read: if isOwner('userId');
+    }
+
+    // Contact form: anyone may send, nobody reads from the browser.
+    match /messages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(
+            ['name', 'email', 'phone', 'subject', 'message', 'read', 'createdAt'])
+        && request.resource.data.keys().hasAll(
+            ['name', 'email', 'subject', 'message', 'read', 'createdAt'])
+        && str(request.resource.data.name, 3, 100)
+        && email(request.resource.data.email)
+        && (request.resource.data.get('phone', null) == null
+            || str(request.resource.data.phone, 1, 30))
+        && request.resource.data.subject in ['general', 'motoryzacja', 'portret', 'inne']
+        && str(request.resource.data.message, 10, 5000)
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Instagram feed for Home and Portfolio.
+    match /public/instagram {
+      allow read: if true;
+    }
+
+    // bookingSlots and anything not listed above: no browser access.
+  }
+}

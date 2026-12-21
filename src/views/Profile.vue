@@ -21,7 +21,7 @@
 
         <div class="field">
           <label for="pf-name" class="label">Imię i nazwisko</label>
-          <input id="pf-name" v-model="displayName" class="input" type="text" autocomplete="name" placeholder="Jan Kowalski" :disabled="loadingData" />
+          <input id="pf-name" v-model="displayName" maxlength="100" class="input" type="text" autocomplete="name" placeholder="Jan Kowalski" :disabled="loadingData" />
         </div>
 
         <div class="field">
@@ -36,6 +36,7 @@
             id="pf-phone"
             ref="phoneEl"
             v-model="phone"
+            maxlength="30"
             class="input"
             type="tel"
             autocomplete="tel"
