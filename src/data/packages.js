@@ -1,7 +1,8 @@
 // Session packages: the single source for prices and what each package
 // includes. Home shows `highlights`, the Cennik page shows `features`
 // (ok: false = not included) and the comparison rows.
-// Booking.vue still has its own copy; keep them in step until it uses this.
+// Bookings are priced on the server from functions/booking.js; keep ids,
+// names and prices in step with it (functions/booking.test.js checks).
 
 export const packages = {
   moto: [

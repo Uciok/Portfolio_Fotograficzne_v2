@@ -5,6 +5,7 @@ const { verifyStripeEvent } = require("./stripeEvent");
 const { handleStripeEvent } = require("./webhookHandler");
 const { buildSessionParams } = require("./checkoutSession");
 const { getDownloadUrl, getProduct } = require("./catalog");
+const { BookingError, validateBooking, reserveBooking, listBookedSlots } = require("./booking");
 
 // Zdefiniuj parametry środowiskowe
 const stripeSecretKey = defineString("STRIPE_SECRET_KEY");
@@ -87,6 +88,35 @@ exports.stripeWebhook = onRequest({ secrets: [webhookSecret] }, async (req, res)
   }
 
   res.json({ received: true });
+});
+
+// Session booking. Validates on the server and reserves the slot atomically,
+// so two people can't book the same date and time.
+exports.createBooking = onCall(async (request) => {
+  try {
+    const booking = validateBooking(request.data, {
+      now: new Date(),
+      userId: request.auth ? request.auth.uid : null,
+    });
+    return await reserveBooking(booking, {
+      db,
+      serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+    });
+  } catch (err) {
+    if (err instanceof BookingError) throw new HttpsError(err.code, err.message);
+    console.error("createBooking failed:", err.code || err.message);
+    throw new HttpsError("internal", "Nie udało się zapisać rezerwacji. Spróbuj ponownie za chwilę.");
+  }
+});
+
+// Taken booking slots for the calendar: dates and times only.
+exports.getBookedSlots = onCall(async () => {
+  try {
+    return { slots: await listBookedSlots({ db, now: new Date() }) };
+  } catch (err) {
+    console.error("getBookedSlots failed:", err.code || err.message);
+    throw new HttpsError("internal", "Nie udało się wczytać terminów");
+  }
 });
 
 // Daily Instagram feed sync for the home page (see functions/instagram.js)

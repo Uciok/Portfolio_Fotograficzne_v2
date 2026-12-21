@@ -322,8 +322,8 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { db, auth } from '../firebase/config'
-import { collection, addDoc, getDocs, serverTimestamp } from 'firebase/firestore'
+import { functions } from '../firebase/config'
+import { httpsCallable } from 'firebase/functions'
 import { packages } from '../data/packages'
 import { byId } from '../data/work'
 import { portraits } from '../data/portraits'
@@ -387,20 +387,13 @@ const availablePackages = computed(() => {
 })
 
 // ===== Booked slots =====
+// Taken slots come from the server: dates and times only, no customer data.
 const fetchBookedSlots = async () => {
   try {
-    const snapshot = await getDocs(collection(db, 'bookings'))
-    const slots = {}
-    snapshot.forEach((doc) => {
-      const data = doc.data()
-      if (data.date && data.time) {
-        if (!slots[data.date]) slots[data.date] = []
-        slots[data.date].push(data.time)
-      }
-    })
-    bookedSlots.value = slots
+    const { data } = await httpsCallable(functions, 'getBookedSlots')()
+    bookedSlots.value = data.slots || {}
   } catch {
-    // Don't block the form; a clash is caught again before saving
+    // Don't block the form; the server rejects a taken slot on submit anyway
   }
 }
 
@@ -642,37 +635,34 @@ const submitBooking = async () => {
   isSubmitting.value = true
   submitError.value = null
   try {
-    // Check the slot wasn't taken in the meantime
-    await fetchBookedSlots()
-    if (!isTimeAvailable(booking.time)) {
-      booking.time = null
-      await show(2)
-      submitError.value = 'Ten termin został właśnie zarezerwowany przez kogoś innego. Wybierz inną godzinę.'
-      return
-    }
-    await addDoc(collection(db, 'bookings'), {
+    // The server validates everything, sets the price and deposit, and
+    // reserves the slot atomically.
+    const { data } = await httpsCallable(functions, 'createBooking')({
       sessionType: booking.sessionType,
       packageId: booking.package.id,
-      packageName: booking.package.name,
-      packagePrice: booking.package.price,
-      deposit: calculateDeposit(),
       date: toDateStr(booking.date),
-      dateFormatted: formatDate(booking.date),
       time: booking.time,
-      name: booking.name.trim(),
-      email: booking.email.trim(),
-      phone: booking.phone.trim(),
-      carModel: booking.carModel.trim() || null,
-      location: booking.location.trim(),
-      notes: booking.notes.trim() || null,
-      userId: auth.currentUser ? auth.currentUser.uid : null,
-      status: 'pending',
-      createdAt: serverTimestamp(),
+      name: booking.name,
+      email: booking.email,
+      phone: booking.phone,
+      carModel: booking.carModel,
+      location: booking.location,
+      notes: booking.notes,
+      agreedToTerms: booking.agreedToTerms,
     })
-    done.value = { email: booking.email.trim(), deposit: calculateDeposit() }
+    done.value = { email: booking.email.trim(), deposit: data.deposit }
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  } catch {
-    submitError.value = 'Nie udało się zapisać rezerwacji. Spróbuj ponownie za chwilę.'
+  } catch (err) {
+    if (err.code === 'functions/already-exists') {
+      booking.time = null
+      await fetchBookedSlots()
+      await show(2)
+      submitError.value = 'Ten termin został właśnie zarezerwowany przez kogoś innego. Wybierz inną godzinę.'
+    } else if (err.code === 'functions/invalid-argument') {
+      submitError.value = err.message
+    } else {
+      submitError.value = 'Nie udało się zapisać rezerwacji. Spróbuj ponownie za chwilę.'
+    }
   } finally {
     isSubmitting.value = false
   }
