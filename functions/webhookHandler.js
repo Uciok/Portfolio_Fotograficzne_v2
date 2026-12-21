@@ -5,7 +5,7 @@
 // and a customer buying the same product again gets a new record.
 //
 // Status:
-//   checkout.session.completed + paid       -> completed (download unlocked)
+//   checkout.session.completed + paid       -> completed (getDownloadLink allowed)
 //   checkout.session.completed + unpaid     -> pending   (BLIK / P24 still settling)
 //   checkout.session.async_payment_succeeded -> completed
 //   checkout.session.async_payment_failed    -> failed
@@ -34,16 +34,22 @@ const statusFor = (event) => {
   }
 };
 
-// metadata.items is a JSON list of product ids. Sessions created before the
-// server-side catalog stored full item objects; their ids are still read.
+// metadata.items is a JSON list of product ids. Older sessions stored full
+// item objects in items, or a "1,4" string in productIds; both are still read.
 // Names and prices always come from the catalog, never from metadata.
 const readItems = (session, getProduct) => {
   const userId = session.metadata && session.metadata.userId;
+  const meta = session.metadata || {};
   let raw;
-  try {
-    raw = JSON.parse((session.metadata && session.metadata.items) || "null");
-  } catch {
-    raw = null;
+  if (typeof meta.productIds === "string") {
+    // Format written by the checkout deployed before this one: "1,4"
+    raw = meta.productIds.split(",").filter((s) => s.trim() !== "");
+  } else {
+    try {
+      raw = JSON.parse(meta.items || "null");
+    } catch {
+      raw = null;
+    }
   }
   if (!userId || !Array.isArray(raw)) return null;
 
@@ -62,7 +68,7 @@ const readItems = (session, getProduct) => {
 
 // Returns a short string describing what happened, for logging.
 // Throws if Firestore fails, so the caller answers non-2xx and Stripe retries.
-const handleStripeEvent = async (event, { db, serverTimestamp, getDownloadUrl, getProduct }) => {
+const handleStripeEvent = async (event, { db, serverTimestamp, getProduct }) => {
   if (!HANDLED.has(event.type)) return "ignored";
 
   const session = event.data.object;
@@ -94,7 +100,6 @@ const handleStripeEvent = async (event, { db, serverTimestamp, getDownloadUrl, g
         customerEmail: session.customer_email || (session.customer_details && session.customer_details.email) || null,
         stripeSessionId: session.id,
         status,
-        downloadUrl: status === "completed" ? getDownloadUrl(item.id) : "",
       };
       if (!snap.exists) data.purchaseDate = serverTimestamp();
 

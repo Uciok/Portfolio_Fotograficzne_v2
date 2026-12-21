@@ -52,9 +52,9 @@ test("invalid supplied email falls back to the account email", () => {
   assert.strictEqual(buildSessionParams({ ...base, suppliedEmail: 42, authEmail: undefined }).customer_email, undefined);
 });
 
-test("fails closed when SITE_URL is missing or not http(s)", () => {
-  assert.throws(() => buildSessionParams({ ...base, siteUrl: "" }), /SITE_URL/);
-  assert.throws(() => buildSessionParams({ ...base, siteUrl: "javascript:alert(1)" }), /SITE_URL/);
+test("fails closed when FRONTEND_URL is missing or not http(s)", () => {
+  assert.throws(() => buildSessionParams({ ...base, siteUrl: "" }), /FRONTEND_URL/);
+  assert.throws(() => buildSessionParams({ ...base, siteUrl: "javascript:alert(1)" }), /FRONTEND_URL/);
 });
 
 test("server catalog matches the shop's displayed names and prices", () => {

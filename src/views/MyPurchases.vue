@@ -44,32 +44,20 @@
             </span>
             <span class="price display">{{ formatPrice(p.price) }}</span>
             <span class="acts">
-              <a
-                v-if="p.status === 'completed' && p.downloadUrl"
-                :href="p.downloadUrl"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                v-if="p.status === 'completed'"
+                type="button"
                 class="btn btn-v"
+                :disabled="downloading === p.id"
+                :aria-busy="downloading === p.id"
+                @click="download(p)"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 4v12" /><path d="M6 10l6 6 6-6" /><path d="M4 20h16" />
                 </svg>
-                Pobierz<span class="sr-only"> {{ p.productName }}</span>
-              </a>
-              <button
-                v-if="p.downloadUrl"
-                type="button"
-                class="btn btn-g edge copy"
-                :aria-label="`Kopiuj link do ${p.productName}`"
-                @click="copyLink(p)"
-              >
-                <svg v-if="copied === p.id" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
-                <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" />
-                </svg>
-                <span>{{ copied === p.id ? 'Skopiowano' : 'Kopiuj link' }}</span>
+                {{ downloading === p.id ? 'Przygotowuję…' : 'Pobierz' }}<span class="sr-only"> {{ p.productName }}</span>
               </button>
-              <span v-if="!(p.status === 'completed' && p.downloadUrl)" class="wait-note">
+              <span v-if="p.status !== 'completed'" class="wait-note">
                 {{ p.status === 'failed' ? 'Płatność nie doszła do skutku' : 'Link pojawi się po zaksięgowaniu płatności' }}
               </span>
             </span>
@@ -77,7 +65,7 @@
         </ul>
 
         <p class="note text-mute">
-          Linki do pobrania są ważne bezterminowo. Możesz pobrać produkty wielokrotnie.
+          Możesz pobrać produkty wielokrotnie.
           Jeśli masz problem z pobraniem, <router-link to="/contact">skontaktuj się ze mną</router-link>.
         </p>
       </template>
@@ -89,7 +77,8 @@
 import { onMounted, ref } from 'vue'
 import { useToast } from 'vue-toastification'
 import { collection, getDocs, query, where } from 'firebase/firestore'
-import { db } from '../firebase/config'
+import { db, functions } from '../firebase/config'
+import { httpsCallable } from 'firebase/functions'
 import { useAuth } from '../composables/useAuth'
 import AccountHero from '../components/AccountHero.vue'
 
@@ -99,7 +88,7 @@ const toast = useToast()
 const purchases = ref([])
 const loading = ref(true)
 const error = ref('')
-const copied = ref(null)
+const downloading = ref(null)
 
 const fetchPurchases = async () => {
   loading.value = true
@@ -127,15 +116,17 @@ const STATUS = { completed: 'Opłacone', pending: 'Oczekujące', failed: 'Nieuda
 const statusText = (s) => STATUS[s] || 'Oczekujące'
 const tone = (s) => (s === 'completed' ? 'ok' : s === 'failed' ? 'bad' : 'wait')
 
-let copiedTimer
-const copyLink = async (p) => {
+// Each click asks the server for a fresh 15-minute link to the ZIP; the
+// files themselves are closed to the browser (storage.rules).
+const download = async (p) => {
+  downloading.value = p.id
   try {
-    await navigator.clipboard.writeText(p.downloadUrl)
-    copied.value = p.id
-    clearTimeout(copiedTimer)
-    copiedTimer = setTimeout(() => (copied.value = null), 2000)
-  } catch {
-    toast.error('Nie udało się skopiować linku.')
+    const { data } = await httpsCallable(functions, 'getDownloadLink')({ purchaseId: p.id })
+    window.location.href = data.url // served as an attachment, so the page stays
+  } catch (err) {
+    toast.error(err.message || 'Nie udało się pobrać pliku.')
+  } finally {
+    downloading.value = null
   }
 }
 

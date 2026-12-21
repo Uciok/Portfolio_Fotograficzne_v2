@@ -1,17 +1,20 @@
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
+const { getStorage } = require("firebase-admin/storage");
 const { defineString, defineSecret } = require("firebase-functions/params");
 const { verifyStripeEvent } = require("./stripeEvent");
 const { handleStripeEvent } = require("./webhookHandler");
 const { buildSessionParams } = require("./checkoutSession");
-const { getDownloadUrl, getProduct } = require("./catalog");
+const { getProduct } = require("./catalog");
+const { createDownloadLink, DownloadError } = require("./downloads");
 const { BookingError, validateBooking, reserveBooking, listBookedSlots } = require("./booking");
 
 // Zdefiniuj parametry środowiskowe
-const stripeSecretKey = defineString("STRIPE_SECRET_KEY");
+// Stripe keys live in Secret Manager (firebase functions:secrets:set ...).
+const stripeSecretKey = defineSecret("STRIPE_SECRET_KEY");
 const webhookSecret = defineSecret("STRIPE_WEBHOOK_SECRET");
 // Public site origin, e.g. https://example.com. Stripe redirects back here.
-const siteUrl = defineString("SITE_URL");
+const siteUrl = defineString("FRONTEND_URL");
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -23,7 +26,7 @@ const getStripe = () => {
 
 // Utworzenie Checkout Session. The browser sends product ids only; prices,
 // names and redirect URLs are decided here.
-exports.createCheckoutSession = onCall(async (request) => {
+exports.createCheckoutSession = onCall({ secrets: [stripeSecretKey] }, async (request) => {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Musisz być zalogowany");
   }
@@ -40,7 +43,7 @@ exports.createCheckoutSession = onCall(async (request) => {
       siteUrl: siteUrl.value(),
     });
   } catch (err) {
-    if (err.message === "SITE_URL is not configured") {
+    if (err.message === "FRONTEND_URL is not configured") {
       console.error(err.message);
       throw new HttpsError("internal", "Płatności są chwilowo niedostępne");
     }
@@ -57,7 +60,7 @@ exports.createCheckoutSession = onCall(async (request) => {
 });
 
 // Webhook do weryfikacji płatności
-exports.stripeWebhook = onRequest({ secrets: [webhookSecret] }, async (req, res) => {
+exports.stripeWebhook = onRequest({ secrets: [webhookSecret, stripeSecretKey] }, async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).send("Method Not Allowed");
   }
@@ -77,7 +80,6 @@ exports.stripeWebhook = onRequest({ secrets: [webhookSecret] }, async (req, res)
     const result = await handleStripeEvent(event, {
       db,
       serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
-      getDownloadUrl,
       getProduct,
     });
     console.log(`Stripe event ${event.id} (${event.type}): ${result}`);
@@ -116,6 +118,23 @@ exports.getBookedSlots = onCall(async () => {
   } catch (err) {
     console.error("getBookedSlots failed:", err.code || err.message);
     throw new HttpsError("internal", "Nie udało się wczytać terminów");
+  }
+});
+
+// Short-lived signed link to a purchased ZIP. Signing needs the functions'
+// service account to hold "Service Account Token Creator" on itself.
+exports.getDownloadLink = onCall(async (request) => {
+  try {
+    return await createDownloadLink({
+      purchaseId: request.data && request.data.purchaseId,
+      userId: request.auth ? request.auth.uid : null,
+      db,
+      bucket: getStorage().bucket(),
+    });
+  } catch (err) {
+    if (err instanceof DownloadError) throw new HttpsError(err.code, err.message);
+    console.error("getDownloadLink failed:", err.code || err.message);
+    throw new HttpsError("internal", "Nie udało się przygotować pliku do pobrania");
   }
 });
 

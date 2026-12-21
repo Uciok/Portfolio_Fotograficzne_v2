@@ -1,11 +1,11 @@
 // Server-owned shop catalog. Checkout charges these prices, whatever the
 // browser shows. Keep names and prices in step with src/data/products.js
-// (catalog.test.js fails if they drift apart).
+// (checkoutSession.test.js fails if they drift apart).
 //
 // price is in grosze (149 zł = 14900). image is root-relative for the site's
-// own files, absolute for stock placeholders.
+// own files, absolute for stock placeholders. file is the ZIP in the default
+// Storage bucket, handed out only as a signed link (downloads.js).
 
-const BUCKET = "https://firebasestorage.googleapis.com/v0/b/portfolio-fotograficzne.firebasestorage.app/o";
 const UNSPLASH = (id) => `https://images.unsplash.com/${id}?w=900&h=1200&fit=crop&auto=format&q=75`;
 
 const catalog = {
@@ -21,11 +21,6 @@ const MAX_ITEMS = Object.keys(catalog).length;
 
 const getProduct = (id) => (Object.prototype.hasOwnProperty.call(catalog, id) ? catalog[id] : null);
 
-const getDownloadUrl = (id) => {
-  const p = getProduct(id);
-  return p ? `${BUCKET}/${p.file}?alt=media` : "";
-};
-
 const absoluteImage = (image, siteUrl) => (image.startsWith("http") ? image : `${siteUrl}${image}`);
 
 // Validates the ids the browser sent. Returns a clean list of integer ids,
@@ -39,4 +34,4 @@ const validateItemIds = (input) => {
   return ids;
 };
 
-module.exports = { catalog, getProduct, getDownloadUrl, absoluteImage, validateItemIds };
+module.exports = { catalog, getProduct, absoluteImage, validateItemIds };

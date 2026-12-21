@@ -1,7 +1,7 @@
 // Storage rules tests. Run with: npm run test:rules (starts the emulator).
 import { test, before, after } from 'node:test'
 import { readFileSync } from 'node:fs'
-import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing'
+import { initializeTestEnvironment, assertFails } from '@firebase/rules-unit-testing'
 import { ref, getBytes, uploadString, deleteObject } from 'firebase/storage'
 
 let env
@@ -24,8 +24,9 @@ after(() => env.cleanup())
 const guest = () => env.unauthenticatedContext().storage()
 const alice = () => env.authenticatedContext('alice').storage()
 
-test('preset ZIPs stay downloadable by link (known gap until signed URLs)', async () => {
-  await assertSucceeds(getBytes(ref(guest(), 'Automotive-Pro.zip')))
+test('preset ZIPs are not downloadable without a signed link', async () => {
+  await assertFails(getBytes(ref(guest(), 'Automotive-Pro.zip')))
+  await assertFails(getBytes(ref(alice(), 'Automotive-Pro.zip')))
 })
 
 test('other files are not readable without a token', async () => {

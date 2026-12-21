@@ -15,7 +15,7 @@ const pickEmail = (supplied, authEmail) => {
 };
 
 const buildSessionParams = ({ itemIds, userId, suppliedEmail, authEmail, siteUrl }) => {
-  if (!siteUrl || !/^https?:\/\//.test(siteUrl)) throw new Error("SITE_URL is not configured");
+  if (!siteUrl || !/^https?:\/\//.test(siteUrl)) throw new Error("FRONTEND_URL is not configured");
   const base = siteUrl.replace(/\/+$/, "");
   const ids = validateItemIds(itemIds);
 

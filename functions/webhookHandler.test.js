@@ -31,7 +31,6 @@ const fakeDb = ({ failWrites = false } = {}) => {
 const deps = (db) => ({
   db,
   serverTimestamp: () => "TS",
-  getDownloadUrl: (id) => `https://files/${id}.zip`,
   getProduct,
 });
 
@@ -51,25 +50,25 @@ const event = (type, sessionOverrides = {}) => ({
   },
 });
 
-test("paid checkout creates completed purchases with download links", async () => {
+test("paid checkout creates completed purchases, no stored download URL", async () => {
   const db = fakeDb();
   await handleStripeEvent(event("checkout.session.completed"), deps(db));
   const doc = db.docs.get("purchases/cs_1_1");
   assert.strictEqual(doc.status, "completed");
-  assert.strictEqual(doc.downloadUrl, "https://files/1.zip");
+  assert.strictEqual(doc.downloadUrl, undefined);
   assert.strictEqual(doc.purchaseDate, "TS");
   assert.strictEqual(db.docs.size, 2);
 });
 
-test("unpaid checkout (BLIK/P24) creates pending purchases without a link", async () => {
+test("unpaid checkout (BLIK/P24) creates pending purchases", async () => {
   const db = fakeDb();
   await handleStripeEvent(event("checkout.session.completed", { payment_status: "unpaid" }), deps(db));
   const doc = db.docs.get("purchases/cs_1_1");
   assert.strictEqual(doc.status, "pending");
-  assert.strictEqual(doc.downloadUrl, "");
+  assert.strictEqual(doc.downloadUrl, undefined);
 });
 
-test("async success unlocks a pending purchase and keeps its date", async () => {
+test("async success completes a pending purchase and keeps its date", async () => {
   const db = fakeDb();
   await handleStripeEvent(event("checkout.session.completed", { payment_status: "unpaid" }), deps(db));
   await handleStripeEvent(event("checkout.session.async_payment_succeeded"), {
@@ -78,17 +77,17 @@ test("async success unlocks a pending purchase and keeps its date", async () => 
   });
   const doc = db.docs.get("purchases/cs_1_1");
   assert.strictEqual(doc.status, "completed");
-  assert.strictEqual(doc.downloadUrl, "https://files/1.zip");
+  assert.strictEqual(doc.downloadUrl, undefined);
   assert.strictEqual(doc.purchaseDate, "TS");
 });
 
-test("async failure marks the purchase failed with no link", async () => {
+test("async failure marks the purchase failed", async () => {
   const db = fakeDb();
   await handleStripeEvent(event("checkout.session.completed", { payment_status: "unpaid" }), deps(db));
   await handleStripeEvent(event("checkout.session.async_payment_failed", { payment_status: "unpaid" }), deps(db));
   const doc = db.docs.get("purchases/cs_1_1");
   assert.strictEqual(doc.status, "failed");
-  assert.strictEqual(doc.downloadUrl, "");
+  assert.strictEqual(doc.downloadUrl, undefined);
 });
 
 test("a late 'completed' event does not downgrade an already paid purchase", async () => {
@@ -145,4 +144,12 @@ test("unknown product ids are skipped, known ones kept", async () => {
   await handleStripeEvent(event("checkout.session.completed", { metadata: { userId: "u1", items: "[1, 999]" } }), deps(db));
   assert.strictEqual(db.docs.size, 1);
   assert.ok(db.docs.has("purchases/cs_1_1"));
+});
+
+test("older 'productIds' metadata (\"1,4\") is still recorded", async () => {
+  const db = fakeDb();
+  await handleStripeEvent(event("checkout.session.completed", { metadata: { userId: "u1", productIds: "1,4" } }), deps(db));
+  assert.ok(db.docs.has("purchases/cs_1_1"));
+  assert.ok(db.docs.has("purchases/cs_1_4"));
+  assert.strictEqual(db.docs.get("purchases/cs_1_4").productName, "Moody Automotive");
 });

@@ -1,10 +1,9 @@
-import { loadStripe } from "@stripe/stripe-js";
 import { ref } from "vue";
 import { httpsCallable } from "firebase/functions";
 import { getAuth } from "firebase/auth";
 import { functions } from "../firebase/config";
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
+// Checkout runs on Stripe's hosted page (session.url), so Stripe.js isn't needed here.
 
 export function useStripe() {
   const loading = ref(false);
