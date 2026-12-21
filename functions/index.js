@@ -1,13 +1,16 @@
-const { onCall } = require("firebase-functions/v2/https");
-const { onRequest } = require("firebase-functions/v2/https");
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const { defineString, defineSecret } = require("firebase-functions/params");
 const { verifyStripeEvent } = require("./stripeEvent");
 const { handleStripeEvent } = require("./webhookHandler");
+const { buildSessionParams } = require("./checkoutSession");
+const { getDownloadUrl, getProduct } = require("./catalog");
 
 // Zdefiniuj parametry środowiskowe
 const stripeSecretKey = defineString("STRIPE_SECRET_KEY");
 const webhookSecret = defineSecret("STRIPE_WEBHOOK_SECRET");
+// Public site origin, e.g. https://example.com. Stripe redirects back here.
+const siteUrl = defineString("SITE_URL");
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -17,66 +20,38 @@ const getStripe = () => {
   return require("stripe")(stripeSecretKey.value());
 };
 
-const getDownloadUrl = (productId) => {
-  const urls = {
-    1: "https://firebasestorage.googleapis.com/v0/b/portfolio-fotograficzne.firebasestorage.app/o/Automotive-Pro.zip?alt=media",
-    2: "https://firebasestorage.googleapis.com/v0/b/portfolio-fotograficzne.firebasestorage.app/o/Portrait-Collection.zip?alt=media",
-    3: "https://firebasestorage.googleapis.com/v0/b/portfolio-fotograficzne.firebasestorage.app/o/Complete-Collection.zip?alt=media",
-    4: "https://firebasestorage.googleapis.com/v0/b/portfolio-fotograficzne.firebasestorage.app/o/moody-presets.zip?alt=media",
-    5: "https://firebasestorage.googleapis.com/v0/b/portfolio-fotograficzne.firebasestorage.app/o/cinematic-pack.zip?alt=media",
-    6: "https://firebasestorage.googleapis.com/v0/b/portfolio-fotograficzne.firebasestorage.app/o/Natural-Beauty.zip?alt=media",
-  };
-  return urls[productId] || "";
-};
-
-// Utworzenie Checkout Session
+// Utworzenie Checkout Session. The browser sends product ids only; prices,
+// names and redirect URLs are decided here.
 exports.createCheckoutSession = onCall(async (request) => {
-  console.log("=== DEBUG START ===");
-  console.log("Request auth:", request.auth);
-  console.log("Request data:", request.data);
-  console.log("=== DEBUG END ===");
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Musisz być zalogowany");
+  }
+
+  const { items, customerEmail } = request.data || {};
+
+  let params;
+  try {
+    params = buildSessionParams({
+      itemIds: items,
+      userId: request.auth.uid,
+      suppliedEmail: customerEmail,
+      authEmail: request.auth.token && request.auth.token.email,
+      siteUrl: siteUrl.value(),
+    });
+  } catch (err) {
+    if (err.message === "SITE_URL is not configured") {
+      console.error(err.message);
+      throw new HttpsError("internal", "Płatności są chwilowo niedostępne");
+    }
+    throw new HttpsError("invalid-argument", err.message);
+  }
 
   try {
-    const stripe = getStripe();
-
-    // Weryfikacja użytkownika - w v2 to request.auth
-    if (!request.auth) {
-      throw new Error("Musisz być zalogowany");
-    }
-
-    const { items, customerEmail, successUrl, cancelUrl } = request.data;
-
-    // Przygotuj line items dla Stripe
-    const lineItems = items.map((item) => ({
-      price_data: {
-        currency: "pln",
-        product_data: {
-          name: item.name,
-          images: [item.image],
-        },
-        unit_amount: Math.round(item.price * 100),
-      },
-      quantity: 1,
-    }));
-
-    // Utwórz Stripe Checkout Session
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ["card", "blik", "p24"],
-      line_items: lineItems,
-      mode: "payment",
-      success_url: successUrl,
-      cancel_url: cancelUrl,
-      customer_email: customerEmail,
-      metadata: {
-        userId: request.auth.uid,
-        items: JSON.stringify(items),
-      },
-    });
-
+    const session = await getStripe().checkout.sessions.create(params);
     return { sessionId: session.id, url: session.url };
   } catch (error) {
-    console.error("Error creating checkout session:", error);
-    throw new Error(error.message);
+    console.error(`Stripe session error for user ${request.auth.uid}:`, error.code || error.type || error.message);
+    throw new HttpsError("internal", "Nie udało się rozpocząć płatności");
   }
 });
 
@@ -102,6 +77,7 @@ exports.stripeWebhook = onRequest({ secrets: [webhookSecret] }, async (req, res)
       db,
       serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
       getDownloadUrl,
+      getProduct,
     });
     console.log(`Stripe event ${event.id} (${event.type}): ${result}`);
   } catch (error) {

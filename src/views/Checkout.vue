@@ -167,6 +167,7 @@ import { useRouter } from 'vue-router'
 import { useAuth } from '../composables/useAuth'
 import { useStripe } from '../composables/useStripe'
 import { useToast } from 'vue-toastification'
+import { products } from '../data/products'
 
 export default {
   name: 'Checkout',
@@ -176,8 +177,21 @@ export default {
     const toast = useToast()
     const { createCheckoutSession } = useStripe()
 
-    // Pobierz koszyk z localStorage
-    const cartItems = ref(JSON.parse(localStorage.getItem('cart') || '[]'))
+    // Pobierz koszyk z localStorage. Only the ids are trusted; titles and
+    // prices come from the product list, as the server charges those.
+    const readCartIds = () => {
+      try {
+        const list = JSON.parse(localStorage.getItem('cart') || '[]')
+        return Array.isArray(list) ? list.map((i) => i && i.id) : []
+      } catch {
+        return []
+      }
+    }
+    const cartItems = ref(
+      [...new Set(readCartIds())]
+        .map((id) => products.find((p) => p.id === id))
+        .filter(Boolean)
+    )
 
     // Formularz
     const formData = ref({
@@ -243,8 +257,7 @@ export default {
         await createCheckoutSession(cartItems.value, formData.value.email)
         
       } catch (error) {
-        console.error('Payment error:', error)
-        toast.error('Wystąpił błąd podczas przekierowania do płatności')
+        toast.error(error.message || 'Wystąpił błąd podczas przekierowania do płatności')
         loading.value = false
       }
     }

@@ -34,25 +34,39 @@ const statusFor = (event) => {
   }
 };
 
-const readItems = (session) => {
+// metadata.items is a JSON list of product ids. Sessions created before the
+// server-side catalog stored full item objects; their ids are still read.
+// Names and prices always come from the catalog, never from metadata.
+const readItems = (session, getProduct) => {
   const userId = session.metadata && session.metadata.userId;
-  let items;
+  let raw;
   try {
-    items = JSON.parse((session.metadata && session.metadata.items) || "null");
+    raw = JSON.parse((session.metadata && session.metadata.items) || "null");
   } catch {
-    items = null;
+    raw = null;
   }
-  if (!userId || !Array.isArray(items) || items.length === 0) return null;
-  return { userId, items };
+  if (!userId || !Array.isArray(raw)) return null;
+
+  const items = [];
+  for (const entry of raw) {
+    const id = Number(entry && typeof entry === "object" ? entry.id : entry);
+    const product = getProduct(id);
+    if (!product) {
+      console.error(`Session ${session.id}: unknown product ${JSON.stringify(entry)}, skipped`);
+      continue;
+    }
+    items.push({ id, name: product.name, image: product.image, price: product.price / 100 });
+  }
+  return items.length ? { userId, items } : null;
 };
 
 // Returns a short string describing what happened, for logging.
 // Throws if Firestore fails, so the caller answers non-2xx and Stripe retries.
-const handleStripeEvent = async (event, { db, serverTimestamp, getDownloadUrl }) => {
+const handleStripeEvent = async (event, { db, serverTimestamp, getDownloadUrl, getProduct }) => {
   if (!HANDLED.has(event.type)) return "ignored";
 
   const session = event.data.object;
-  const parsed = readItems(session);
+  const parsed = readItems(session, getProduct);
   if (!parsed) {
     // A retry won't fix bad metadata, so don't make Stripe retry it.
     console.error(`Session ${session.id}: missing or invalid metadata, skipped`);

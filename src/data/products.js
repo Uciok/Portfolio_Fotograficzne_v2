@@ -1,10 +1,10 @@
-// Lightroom preset packs sold in the shop. The ids must match the download
-// links in functions/index.js (getDownloadUrl). Car packs use the
-// photographer's own photos; portrait packs use stock placeholders until
-// real portrait work is added.
+// Lightroom preset packs sold in the shop. Car packs use the photographer's
+// own photos; portrait packs use stock placeholders until real portrait work
+// is added.
 //
-// Prices here are what the cart sends to checkout. The server should look
-// them up itself instead (see CHANGES.md, P0).
+// Prices here are for display only. Checkout charges the prices in
+// functions/catalog.js; keep ids, titles and prices in step with it
+// (functions/checkoutSession.test.js checks that they match).
 
 import { byId } from './work'
 import { portraits } from './portraits'

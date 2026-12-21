@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert");
 const { handleStripeEvent } = require("./webhookHandler");
+const { getProduct } = require("./catalog");
 
 // Minimal in-memory Firestore: collection().doc(), runTransaction, tx.get/set(merge).
 const fakeDb = ({ failWrites = false } = {}) => {
@@ -31,12 +32,10 @@ const deps = (db) => ({
   db,
   serverTimestamp: () => "TS",
   getDownloadUrl: (id) => `https://files/${id}.zip`,
+  getProduct,
 });
 
-const items = [
-  { id: 1, name: "Automotive Pro", image: "a.jpg", price: 49 },
-  { id: 4, name: "Moody", image: "m.jpg", price: 29 },
-];
+const items = [1, 4];
 
 const event = (type, sessionOverrides = {}) => ({
   id: "evt_1",
@@ -130,4 +129,20 @@ test("bad metadata is skipped without throwing", async () => {
   const r = await handleStripeEvent(event("checkout.session.completed", { metadata: { items: "{oops" } }), deps(db));
   assert.strictEqual(r, "invalid-metadata");
   assert.strictEqual(db.docs.size, 0);
+});
+
+test("names and prices come from the catalog, not metadata", async () => {
+  const db = fakeDb();
+  const forged = [{ id: 1, name: "Free stuff", image: "x.jpg", price: 0.01 }];
+  await handleStripeEvent(event("checkout.session.completed", { metadata: { userId: "u1", items: JSON.stringify(forged) } }), deps(db));
+  const doc = db.docs.get("purchases/cs_1_1");
+  assert.strictEqual(doc.productName, "Automotive Pro");
+  assert.strictEqual(doc.price, 149);
+});
+
+test("unknown product ids are skipped, known ones kept", async () => {
+  const db = fakeDb();
+  await handleStripeEvent(event("checkout.session.completed", { metadata: { userId: "u1", items: "[1, 999]" } }), deps(db));
+  assert.strictEqual(db.docs.size, 1);
+  assert.ok(db.docs.has("purchases/cs_1_1"));
 });

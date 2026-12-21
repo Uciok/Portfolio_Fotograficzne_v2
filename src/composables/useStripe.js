@@ -23,36 +23,17 @@ export function useStripe() {
         throw new Error("Musisz być zalogowany");
       }
 
-      console.log("User authenticated:", user.uid);
-
       const createCheckout = httpsCallable(functions, "createCheckoutSession");
 
-      // Przekształć items do formatu dla Stripe
-      const stripeItems = items.map((item) => ({
-        id: item.id,
-        name: item.title,
-        price: item.price,
-        image: item.image,
-      }));
-
-      console.log("Calling function with:", {
-        items: stripeItems,
+      // Only product ids go to the server; it sets prices and redirect URLs.
+      const result = await createCheckout({
+        items: items.map((item) => item.id),
         customerEmail,
       });
-
-      const result = await createCheckout({
-        items: stripeItems,
-        customerEmail: customerEmail,
-        successUrl: `${window.location.origin}/payment/success`,
-        cancelUrl: `${window.location.origin}/checkout`,
-      });
-
-      console.log("Result:", result.data);
 
       // Redirect do Stripe Checkout
       window.location.href = result.data.url;
     } catch (err) {
-      console.error("Checkout error:", err);
       error.value = err.message;
       throw err;
     } finally {
