@@ -2,6 +2,7 @@ const { onCall } = require("firebase-functions/v2/https");
 const { onRequest } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const { defineString, defineSecret } = require("firebase-functions/params");
+const { verifyStripeEvent } = require("./stripeEvent");
 
 // Zdefiniuj parametry środowiskowe
 const stripeSecretKey = defineString("STRIPE_SECRET_KEY");
@@ -79,18 +80,20 @@ exports.createCheckoutSession = onCall(async (request) => {
 });
 
 // Webhook do weryfikacji płatności
-exports.stripeWebhook = onRequest(async (req, res) => {
+exports.stripeWebhook = onRequest({ secrets: [webhookSecret] }, async (req, res) => {
+  if (req.method !== "POST") {
+    return res.status(405).send("Method Not Allowed");
+  }
+
   const stripe = getStripe();
-  const sig = req.headers["stripe-signature"];
 
   let event;
 
   try {
-    event = req.body;
-    // event = stripe.webhooks.constructEvent(req.rawBody, sig, webhookSecret.value());
+    event = verifyStripeEvent(req, stripe, webhookSecret.value());
   } catch (err) {
     console.error("Webhook signature verification failed:", err.message);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
+    return res.status(400).send("Webhook Error: invalid signature");
   }
 
   if (event.type === "checkout.session.completed") {
