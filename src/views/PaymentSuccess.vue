@@ -1,92 +1,198 @@
 <template>
-  <div class="payment-success bg-dark min-h-screen flex items-center justify-center px-4 pt-32 pb-20">
-    <div class="max-w-2xl w-full">
-      <!-- Success Icon -->
-      <div class="text-center mb-8" data-aos="zoom-in">
-        <div class="w-32 h-32 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
-          <svg class="w-16 h-16 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-          </svg>
-        </div>
-        
-        <h1 class="text-5xl font-black mb-4">
-          Płatność <span class="text-green-500">zakończona!</span>
-        </h1>
-        
-        <p class="text-xl text-gray-400">
-          Dziękujemy za zakup! Twoje produkty są już dostępne do pobrania.
-        </p>
+  <div class="acc nova ps">
+    <div class="ambient" aria-hidden="true">
+      <div class="grid-bg"></div><div class="spot spot-l"></div><div class="spot spot-r"></div><div class="beam"></div>
+    </div>
+
+    <section class="acc-wrap inner">
+      <svg class="tick" width="96" height="96" viewBox="0 0 72 72" aria-hidden="true">
+        <circle cx="36" cy="36" r="34" />
+        <path d="M22 37l10 10 19-21" />
+      </svg>
+
+      <h1 class="display title" v-reveal>
+        <span class="reveal-line"><span>Płatność</span></span>
+        <span class="reveal-line"><span class="grad">zakończona!</span></span>
+      </h1>
+      <p class="lead text-mute" v-reveal>Dziękujemy za zakup! Twoje produkty są już dostępne do pobrania.</p>
+
+      <div class="acc-panel glass edge next" v-reveal>
+        <h2 class="next-title">Co dalej?</h2>
+        <ul class="steps" role="list">
+          <li>
+            <span class="dot" aria-hidden="true"></span>
+            <span>Otrzymałeś email z potwierdzeniem zakupu</span>
+          </li>
+          <li>
+            <span class="dot" aria-hidden="true"></span>
+            <span>Produkty są dostępne na stronie "Moje Zakupy"</span>
+          </li>
+        </ul>
       </div>
 
-      <!-- Info Box -->
-      <div class="bg-gray-900 rounded-2xl p-8 border border-gray-800 mb-8" data-aos="fade-up" data-aos-delay="100">
-        <div class="flex items-start gap-4 mb-6">
-          <div class="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center flex-shrink-0">
-            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-xl font-bold mb-2">Co dalej?</h3>
-            <ul class="text-gray-400 space-y-2">
-              <li class="flex items-center gap-2">
-                <span class="text-green-500">✓</span>
-                <span>Otrzymałeś email z potwierdzeniem zakupu</span>
-              </li>
-              <li class="flex items-center gap-2">
-                <span class="text-green-500">✓</span>
-                <span>Produkty są dostępne na stronie "Moje Zakupy"</span>
-              </li>
-              <li class="flex items-center gap-2">
-                <span class="text-green-500">✓</span>
-                <span>Linki do pobierania są bezterminowe</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <!-- Buttons -->
-      <div class="flex flex-col sm:flex-row gap-4" data-aos="fade-up" data-aos-delay="200">
-        <router-link
-          to="/my-purchases"
-          class="flex-1 bg-primary hover:bg-red-600 text-white py-4 px-8 rounded-lg font-bold text-center transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+      <div class="acts" v-reveal>
+        <router-link to="/my-purchases" class="btn btn-v">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v12" /><path d="M6 10l6 6 6-6" /><path d="M4 20h16" />
           </svg>
           Moje Zakupy
         </router-link>
-
-        <router-link
-          to="/shop"
-          class="flex-1 bg-gray-800 hover:bg-gray-700 text-white py-4 px-8 rounded-lg font-bold text-center transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
-          </svg>
-          Kontynuuj zakupy
-        </router-link>
+        <router-link to="/shop" class="btn btn-g edge">Kontynuuj zakupy</router-link>
       </div>
 
-      <!-- Home Link -->
-      <div class="text-center mt-8">
-        <router-link to="/" class="text-gray-400 hover:text-white transition-colors">
-          ← Powrót do strony głównej
-        </router-link>
-      </div>
-    </div>
+      <router-link to="/" class="home">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5" /><path d="M11 18l-6-6 6-6" />
+        </svg>
+        Powrót do strony głównej
+      </router-link>
+    </section>
   </div>
 </template>
 
-<script>
+<script setup>
+import { onMounted } from 'vue'
 import { useCart } from '../composables/useCart'
 
-export default {
-  name: 'PaymentSuccess',
-  mounted() {
-    // Wyczyść koszyk po udanej płatności (także licznik w nawigacji)
-    useCart().clear()
+const { clear } = useCart()
+
+// Wyczyść koszyk po udanej płatności (także licznik w nawigacji)
+onMounted(clear)
+</script>
+
+<style scoped>
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+  padding-top: 150px;
+}
+.tick {
+  margin-bottom: 28px;
+  filter: drop-shadow(0 0 18px rgba(92, 255, 176, 0.45));
+}
+.tick circle {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 2;
+  stroke-dasharray: 214;
+  stroke-dashoffset: 214;
+  animation: draw 0.9s var(--ease-out) forwards;
+}
+.tick path {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: draw 0.5s var(--ease-out) 0.7s forwards;
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.title {
+  font-size: clamp(32px, 8vw, 104px);
+  line-height: 0.95;
+}
+.lead {
+  margin-top: 22px;
+  font-size: 18px;
+  max-width: 52ch;
+}
+
+/* Fade-up for the blocks below the title */
+.lead,
+.next,
+.acts {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s 0.3s, transform 0.8s var(--ease-out) 0.3s;
+}
+.next { transition-delay: 0.45s; }
+.acts { transition-delay: 0.6s; }
+.lead.revealed,
+.next.revealed,
+.acts.revealed {
+  opacity: 1;
+  transform: none;
+}
+
+.next {
+  width: 100%;
+  max-width: 760px;
+  margin-top: 44px;
+  text-align: left;
+}
+.next-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mute);
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--focus);
+  box-shadow: 0 0 10px var(--focus);
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.acts .btn {
+  gap: 10px;
+}
+@media (max-width: 520px) {
+  .acts { width: 100%; }
+  .acts .btn { flex: 1 1 100%; }
+}
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+  font-size: 14px;
+  color: var(--mute);
+  transition: color 0.25s, gap 0.3s var(--ease-out);
+}
+.home:hover {
+  color: var(--paper);
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick circle,
+  .tick path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .lead, .next, .acts {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
-</script>
+</style>
