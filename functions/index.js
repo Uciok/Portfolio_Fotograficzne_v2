@@ -3,6 +3,7 @@ const { onRequest } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const { defineString, defineSecret } = require("firebase-functions/params");
 const { verifyStripeEvent } = require("./stripeEvent");
+const { handleStripeEvent } = require("./webhookHandler");
 
 // Zdefiniuj parametry środowiskowe
 const stripeSecretKey = defineString("STRIPE_SECRET_KEY");
@@ -96,47 +97,17 @@ exports.stripeWebhook = onRequest({ secrets: [webhookSecret] }, async (req, res)
     return res.status(400).send("Webhook Error: invalid signature");
   }
 
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object;
-    const userId = session.metadata.userId;
-    const items = JSON.parse(session.metadata.items);
-
-    try {
-      const existingPurchases = await db
-        .collection("purchases")
-        .where("userId", "==", userId)
-        .get();
-
-      const existingProductIds = existingPurchases.docs.map(
-        (doc) => doc.data().productId,
-      );
-
-      for (const item of items) {
-        if (existingProductIds.includes(item.id)) {
-          console.log(`Pomijam ${item.name} - już zakupiony`);
-          continue;
-        }
-
-        await db.collection("purchases").add({
-          userId: userId,
-          productId: item.id,
-          productName: item.name,
-          productImage: item.image,
-          price: item.price,
-          downloadUrl: getDownloadUrl(item.id),
-          customerEmail: session.customer_email,
-          stripeSessionId: session.id,
-          purchaseDate: admin.firestore.FieldValue.serverTimestamp(),
-          status: "completed",
-        });
-
-        console.log(`Zapisano zakup: ${item.name} dla użytkownika ${userId}`);
-      }
-
-      console.log("Wszystkie zakupy zapisane pomyślnie");
-    } catch (error) {
-      console.error("Error saving purchases:", error);
-    }
+  try {
+    const result = await handleStripeEvent(event, {
+      db,
+      serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+      getDownloadUrl,
+    });
+    console.log(`Stripe event ${event.id} (${event.type}): ${result}`);
+  } catch (error) {
+    // Non-2xx makes Stripe retry; writes are idempotent, so retries are safe.
+    console.error(`Stripe event ${event.id} failed:`, error.message);
+    return res.status(500).send("Processing failed");
   }
 
   res.json({ received: true });

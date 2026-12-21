@@ -1,0 +1,133 @@
+const { test } = require("node:test");
+const assert = require("node:assert");
+const { handleStripeEvent } = require("./webhookHandler");
+
+// Minimal in-memory Firestore: collection().doc(), runTransaction, tx.get/set(merge).
+const fakeDb = ({ failWrites = false } = {}) => {
+  const docs = new Map();
+  const db = {
+    docs,
+    collection: (name) => ({ doc: (id) => ({ path: `${name}/${id}` }) }),
+    runTransaction: async (fn) => {
+      const writes = [];
+      const tx = {
+        get: async (ref) => ({
+          exists: docs.has(ref.path),
+          data: () => docs.get(ref.path),
+        }),
+        set: (ref, data, opts) => writes.push({ ref, data, opts }),
+      };
+      await fn(tx);
+      if (failWrites) throw new Error("firestore unavailable");
+      for (const { ref, data, opts } of writes) {
+        docs.set(ref.path, opts && opts.merge ? { ...(docs.get(ref.path) || {}), ...data } : data);
+      }
+    },
+  };
+  return db;
+};
+
+const deps = (db) => ({
+  db,
+  serverTimestamp: () => "TS",
+  getDownloadUrl: (id) => `https://files/${id}.zip`,
+});
+
+const items = [
+  { id: 1, name: "Automotive Pro", image: "a.jpg", price: 49 },
+  { id: 4, name: "Moody", image: "m.jpg", price: 29 },
+];
+
+const event = (type, sessionOverrides = {}) => ({
+  id: "evt_1",
+  type,
+  data: {
+    object: {
+      id: "cs_1",
+      payment_status: "paid",
+      customer_email: "a@b.pl",
+      metadata: { userId: "u1", items: JSON.stringify(items) },
+      ...sessionOverrides,
+    },
+  },
+});
+
+test("paid checkout creates completed purchases with download links", async () => {
+  const db = fakeDb();
+  await handleStripeEvent(event("checkout.session.completed"), deps(db));
+  const doc = db.docs.get("purchases/cs_1_1");
+  assert.strictEqual(doc.status, "completed");
+  assert.strictEqual(doc.downloadUrl, "https://files/1.zip");
+  assert.strictEqual(doc.purchaseDate, "TS");
+  assert.strictEqual(db.docs.size, 2);
+});
+
+test("unpaid checkout (BLIK/P24) creates pending purchases without a link", async () => {
+  const db = fakeDb();
+  await handleStripeEvent(event("checkout.session.completed", { payment_status: "unpaid" }), deps(db));
+  const doc = db.docs.get("purchases/cs_1_1");
+  assert.strictEqual(doc.status, "pending");
+  assert.strictEqual(doc.downloadUrl, "");
+});
+
+test("async success unlocks a pending purchase and keeps its date", async () => {
+  const db = fakeDb();
+  await handleStripeEvent(event("checkout.session.completed", { payment_status: "unpaid" }), deps(db));
+  await handleStripeEvent(event("checkout.session.async_payment_succeeded"), {
+    ...deps(db),
+    serverTimestamp: () => "LATER",
+  });
+  const doc = db.docs.get("purchases/cs_1_1");
+  assert.strictEqual(doc.status, "completed");
+  assert.strictEqual(doc.downloadUrl, "https://files/1.zip");
+  assert.strictEqual(doc.purchaseDate, "TS");
+});
+
+test("async failure marks the purchase failed with no link", async () => {
+  const db = fakeDb();
+  await handleStripeEvent(event("checkout.session.completed", { payment_status: "unpaid" }), deps(db));
+  await handleStripeEvent(event("checkout.session.async_payment_failed", { payment_status: "unpaid" }), deps(db));
+  const doc = db.docs.get("purchases/cs_1_1");
+  assert.strictEqual(doc.status, "failed");
+  assert.strictEqual(doc.downloadUrl, "");
+});
+
+test("a late 'completed' event does not downgrade an already paid purchase", async () => {
+  const db = fakeDb();
+  await handleStripeEvent(event("checkout.session.async_payment_succeeded"), deps(db));
+  await handleStripeEvent(event("checkout.session.completed", { payment_status: "unpaid" }), deps(db));
+  assert.strictEqual(db.docs.get("purchases/cs_1_1").status, "completed");
+});
+
+test("retried event does not create duplicates", async () => {
+  const db = fakeDb();
+  await handleStripeEvent(event("checkout.session.completed"), deps(db));
+  await handleStripeEvent(event("checkout.session.completed"), deps(db));
+  assert.strictEqual(db.docs.size, 2);
+});
+
+test("buying the same product again in a new session is recorded", async () => {
+  const db = fakeDb();
+  await handleStripeEvent(event("checkout.session.completed"), deps(db));
+  await handleStripeEvent(event("checkout.session.completed", { id: "cs_2" }), deps(db));
+  assert.strictEqual(db.docs.size, 4);
+  assert.ok(db.docs.has("purchases/cs_2_1"));
+});
+
+test("Firestore failure throws so the webhook answers 500 and Stripe retries", async () => {
+  const db = fakeDb({ failWrites: true });
+  await assert.rejects(handleStripeEvent(event("checkout.session.completed"), deps(db)), /unavailable/);
+});
+
+test("unrelated events are ignored", async () => {
+  const db = fakeDb();
+  assert.strictEqual(await handleStripeEvent(event("payment_intent.created"), deps(db)), "ignored");
+  assert.strictEqual(db.docs.size, 0);
+});
+
+test("bad metadata is skipped without throwing", async () => {
+  const db = fakeDb();
+  const r = await handleStripeEvent(event("checkout.session.completed", { metadata: { items: "{oops" } }), deps(db));
+  assert.strictEqual(r, "invalid-metadata");
+  assert.strictEqual(db.docs.size, 0);
+});

@@ -131,7 +131,10 @@ const fetchOwnedProducts = async () => {
   try {
     const q = query(collection(db, 'purchases'), where('userId', '==', user.value.uid))
     const snapshot = await getDocs(q)
-    ownedProducts.value = snapshot.docs.map((doc) => doc.data().productId)
+    ownedProducts.value = snapshot.docs
+      .map((doc) => doc.data())
+      .filter((p) => p.status !== 'failed')
+      .map((p) => p.productId)
   } catch {
     ownedProducts.value = []
   }
