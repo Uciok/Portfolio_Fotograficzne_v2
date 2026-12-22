@@ -1,13 +1,15 @@
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const { getStorage } = require("firebase-admin/storage");
-const { defineString, defineSecret } = require("firebase-functions/params");
+const { defineString, defineSecret, defineBoolean } = require("firebase-functions/params");
 const { verifyStripeEvent } = require("./stripeEvent");
 const { handleStripeEvent } = require("./webhookHandler");
 const { buildSessionParams } = require("./checkoutSession");
 const { getProduct } = require("./catalog");
 const { createDownloadLink, DownloadError } = require("./downloads");
 const { BookingError, validateBooking, reserveBooking, listBookedSlots } = require("./booking");
+const { AbuseError, checkAppCheck, clientKey, checkRateLimit, LIMITS } = require("./abuse");
+const { MessageError, validateMessage } = require("./contact");
 
 // Zdefiniuj parametry środowiskowe
 // Stripe keys live in Secret Manager (firebase functions:secrets:set ...).
@@ -15,6 +17,9 @@ const stripeSecretKey = defineSecret("STRIPE_SECRET_KEY");
 const webhookSecret = defineSecret("STRIPE_WEBHOOK_SECRET");
 // Public site origin, e.g. https://example.com. Stripe redirects back here.
 const siteUrl = defineString("FRONTEND_URL");
+// false: requests without App Check are only logged (monitor mode).
+// Set to true once App Check metrics show the real site sends tokens.
+const appCheckEnforce = defineBoolean("APP_CHECK_ENFORCE", { default: false });
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -96,18 +101,38 @@ exports.stripeWebhook = onRequest({ secrets: [webhookSecret, stripeSecretKey] },
 // so two people can't book the same date and time.
 exports.createBooking = onCall(async (request) => {
   try {
+    checkAppCheck(request, { enforce: appCheckEnforce.value(), name: "createBooking" });
     const booking = validateBooking(request.data, {
       now: new Date(),
       userId: request.auth ? request.auth.uid : null,
     });
+    await checkRateLimit({ db, scope: "booking", key: clientKey(request), ...LIMITS.booking });
     return await reserveBooking(booking, {
       db,
       serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
     });
   } catch (err) {
-    if (err instanceof BookingError) throw new HttpsError(err.code, err.message);
+    if (err instanceof BookingError || err instanceof AbuseError) throw new HttpsError(err.code, err.message);
     console.error("createBooking failed:", err.code || err.message);
     throw new HttpsError("internal", "Nie udało się zapisać rezerwacji. Spróbuj ponownie za chwilę.");
+  }
+});
+
+// Contact form. Replaces the browser's direct write to `messages`.
+exports.sendMessage = onCall(async (request) => {
+  try {
+    checkAppCheck(request, { enforce: appCheckEnforce.value(), name: "sendMessage" });
+    const message = validateMessage(request.data);
+    await checkRateLimit({ db, scope: "contact", key: clientKey(request), ...LIMITS.contact });
+    await db.collection("messages").add({
+      ...message,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+    return { ok: true };
+  } catch (err) {
+    if (err instanceof MessageError || err instanceof AbuseError) throw new HttpsError(err.code, err.message);
+    console.error("sendMessage failed:", err.code || err.message);
+    throw new HttpsError("internal", "Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.");
   }
 });
 

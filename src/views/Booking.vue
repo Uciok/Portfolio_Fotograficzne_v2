@@ -658,7 +658,7 @@ const submitBooking = async () => {
       await fetchBookedSlots()
       await show(2)
       submitError.value = 'Ten termin został właśnie zarezerwowany przez kogoś innego. Wybierz inną godzinę.'
-    } else if (err.code === 'functions/invalid-argument') {
+    } else if (['functions/invalid-argument', 'functions/resource-exhausted', 'functions/failed-precondition'].includes(err.code)) {
       submitError.value = err.message
     } else {
       submitError.value = 'Nie udało się zapisać rezerwacji. Spróbuj ponownie za chwilę.'

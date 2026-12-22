@@ -174,8 +174,8 @@
 
 <script setup>
 import { nextTick, reactive, ref } from 'vue'
-import { db } from '../firebase/config'
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
+import { functions } from '../firebase/config'
+import { httpsCallable } from 'firebase/functions'
 
 const subjects = [
   { value: 'general', label: 'Pytanie ogólne' },
@@ -253,20 +253,21 @@ const submitForm = async () => {
 
   isSubmitting.value = true
   try {
-    await addDoc(collection(db, 'messages'), {
-      name: form.name.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim() || null,
+    // Validated, rate-limited and saved by the sendMessage function
+    await httpsCallable(functions, 'sendMessage')({
+      name: form.name,
+      email: form.email,
+      phone: form.phone,
       subject: form.subject,
-      message: form.message.trim(),
-      read: false,
-      createdAt: serverTimestamp(),
+      message: form.message,
     })
     Object.assign(form, empty())
     sent.value = true
-  } catch {
-    submitError.value =
-      'Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz bezpośrednio na uciomedia@gmail.com.'
+  } catch (err) {
+    const known = ['functions/invalid-argument', 'functions/resource-exhausted', 'functions/failed-precondition']
+    submitError.value = known.includes(err.code)
+      ? err.message
+      : 'Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz bezpośrednio na uciomedia@gmail.com.'
   } finally {
     isSubmitting.value = false
   }

@@ -104,35 +104,22 @@ test('bookingSlots: no browser access', async () => {
   await assertFails(setDoc(doc(guest(), 'bookingSlots/2026-12-23_1000'), { bookingId: 'x' }))
 })
 
-// ---- messages ----
-const message = (o = {}) => ({
-  name: 'Jan Kowalski', email: 'jan@x.pl', phone: null, subject: 'general',
-  message: 'Dzień dobry, pytanie o sesję.', read: false, createdAt: serverTimestamp(), ...o,
-})
-
-test('messages: Contact.vue submission works for guests', async () => {
-  await assertSucceeds(addDoc(collection(guest(), 'messages'), message()))
-  await assertSucceeds(addDoc(collection(guest(), 'messages'), message({ phone: '+48 123 456 789' })))
-})
-
-test('messages: nobody reads, edits or deletes from the browser', async () => {
+// ---- messages / rate limits (written only by functions) ----
+test('messages: no browser create, read, edit or delete', async () => {
+  const msg = { name: 'Jan Kowalski', email: 'jan@x.pl', phone: null, subject: 'general',
+    message: 'Dzień dobry, pytanie o sesję.', read: false, createdAt: serverTimestamp() }
+  await assertFails(addDoc(collection(guest(), 'messages'), msg))
+  await assertFails(addDoc(collection(alice(), 'messages'), msg))
   await assertFails(getDoc(doc(guest(), 'messages/m1')))
   await assertFails(getDocs(collection(alice(), 'messages')))
   await assertFails(updateDoc(doc(alice(), 'messages/m1'), { read: true }))
   await assertFails(deleteDoc(doc(alice(), 'messages/m1')))
 })
 
-test('messages: rejects bad shape, sizes and extra fields', async () => {
-  const bad = (o) => assertFails(addDoc(collection(guest(), 'messages'), message(o)))
-  await bad({ email: 'nope' })
-  await bad({ name: 'J' })
-  await bad({ message: 'short' })
-  await bad({ message: 'x'.repeat(5001) })
-  await bad({ subject: 'spam' })
-  await bad({ read: true })
-  await bad({ createdAt: new Date('2020-01-01') })
-  await bad({ admin: true })
-  await bad({ phone: 123 })
+test('rateLimits: no browser access (can’t reset your own counter)', async () => {
+  await assertFails(getDoc(doc(guest(), 'rateLimits/contact_abc')))
+  await assertFails(setDoc(doc(guest(), 'rateLimits/contact_abc'), { count: 0, windowStart: 0 }))
+  await assertFails(deleteDoc(doc(alice(), 'rateLimits/contact_abc')))
 })
 
 // ---- public / everything else ----
