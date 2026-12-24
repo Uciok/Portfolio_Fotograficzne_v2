@@ -41,3 +41,6 @@ mockup-home.jpg
 # Firebase per-project env files (hold secrets)
 functions/.env
 functions/.env.*
+
+# Local review notes, kept out of the repo
+QUESTIONABLE.md
