@@ -46,7 +46,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, useId } from 'vue'
 
-const props = defineProps({
+defineProps({
   // Single-line word, or `lines`: [{ text, class?, align?: 'left' | 'right' }] for a multi-line heading
   text: { type: String, default: '' },
   lines: { type: Array, default: null },

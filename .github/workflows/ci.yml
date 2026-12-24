@@ -1,4 +1,4 @@
-# Checks every push and pull request: the site builds, the Cloud Functions
+# Checks every push and pull request: lint is clean, the site builds, the Cloud Functions
 # tests pass, and the Firestore/Storage rules tests pass in the emulator.
 name: CI
 
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build site
+    name: Lint and build site
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +25,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run build
 
   functions:

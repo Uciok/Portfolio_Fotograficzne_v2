@@ -98,7 +98,7 @@ const router = createRouter({
       component: () => import("../views/NotFound.vue"),
     },
   ],
-  scrollBehavior(to, from, savedPosition) {
+  scrollBehavior() {
     return { top: 0, behavior: "smooth" };
   },
 });

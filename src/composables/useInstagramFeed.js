@@ -57,7 +57,7 @@ export function useInstagramFeed(count = 4) {
         if (card.likes !== null) card.label = likesLabel(card.likes);
         return card;
       });
-    } catch (err) {
+    } catch {
       // Feed not set up yet or rules block it: keep the fallback photos.
       posts.value = [];
       top.value = [];
